@@ -39,7 +39,48 @@ function updateData(nodes) {
         .text(function (d) {
           return d.label;
         })
-        .style("font-size", "17px");
+        .style("font-size", "17px")
+        .each(function (d) {
+          // Fit long labels inside their bubble: wrap onto up to three
+          // lines at spaces and shrink the font, picking the layout that
+          // keeps the text largest.
+          const r = clamp(d.label.length * 6.25, 20, 40);
+          const fullWidth = this.getComputedTextLength(); // at 17px
+          if (fullWidth <= 2 * r - 8) return;
+          const words = d.label.split(" ");
+          const candidates = [[d.label]];
+          for (let i = 1; i < words.length; i++) {
+            candidates.push([words.slice(0, i).join(" "), words.slice(i).join(" ")]);
+            for (let j = i + 1; j < words.length; j++) {
+              candidates.push([
+                words.slice(0, i).join(" "),
+                words.slice(i, j).join(" "),
+                words.slice(j).join(" "),
+              ]);
+            }
+          }
+          const sizeFor = (lines) => {
+            const longest = Math.max(...lines.map((l) => l.length)) / d.label.length;
+            const byWidth = (17 * (2 * r - 10)) / (fullWidth * longest);
+            const byHeight = (2 * r - 12) / (1.15 * lines.length);
+            return Math.max(8, Math.min(17, Math.floor(Math.min(byWidth, byHeight))));
+          };
+          let best = candidates[0];
+          for (const c of candidates) {
+            if (sizeFor(c) > sizeFor(best)) best = c;
+          }
+          const text = d3.select(this).style("font-size", `${sizeFor(best)}px`);
+          if (best.length > 1) {
+            text.text(null);
+            best.forEach((line, i) => {
+              text
+                .append("tspan")
+                .attr("x", 0)
+                .attr("dy", i === 0 ? `${-0.575 * (best.length - 1)}em` : "1.15em")
+                .text(line);
+            });
+          }
+        });
     });
 
   u.exit().remove();
