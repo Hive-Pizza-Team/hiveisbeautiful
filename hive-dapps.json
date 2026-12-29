@@ -19,6 +19,7 @@
     "label": "AC"
   },
   "astralwars": {
+    "color": "gold",
     "customJsonPrefixes": ["Astral Wars"],
     "label": "AstralWars"
   },
@@ -146,6 +147,7 @@
     "label": "hive.blog"
   },
   "hivediscomod": {
+    "color": "navyblue",
     "appNames": ["hivediscomod"],
     "label": "HiveDiscoMod"
   },
@@ -184,9 +186,11 @@
     "url": "https://inleo.io"
   },
   "lacolmena": {
+    "color": "purple",
     "appNames": ["la-colmena"]
   },
   "lensy": {
+    "color": "gold",
     "customJsonPrefixes": ["lensy_"],
     "label": "Lensy"
   },
@@ -214,10 +218,12 @@
     "url": "https://nftm.art"
   },
   "nftshowroom": {
+    "color": "hotpink",
     "customJsonPrefixes": ["nftsr_"],
     "label": "NTFSR"
   },
   "oceanplanet": {
+    "color": "navyblue",
     "customJsonPrefixes": ["op_"],
     "label": "OP"
   },
@@ -390,112 +396,112 @@
     "label": "WOO"
   },
   "ALIVE": {
-    "color": "gray",
+    "color": "purple",
     "label": "We Are Alive Tribe",
     "hiveEngineSymbols": ["ALIVE"],
     "url": "https://wearealivetribe.com"
   },
   "ARCHON": {
-    "color": "gray",
+    "color": "yellow-orange",
     "label": "Archon",
     "hiveEngineSymbols": ["ARCHON"],
     "url": "https://archon.crypto-dreamr.com"
   },
   "BBH": {
-    "color": "gray",
+    "color": "gold",
     "label": "Bitcoin Backed Hive",
     "hiveEngineSymbols": ["BBH"]
   },
   "BBHO": {
-    "color": "gray",
+    "color": "hotpink",
     "label": "The BBH Project",
     "hiveEngineSymbols": ["BBHO"],
     "url": "http://www.thebbhproject.com/"
   },
   "BEATCZ": {
-    "color": "gray",
+    "color": "navyblue",
     "label": "BEATZCHAIN",
     "hiveEngineSymbols": ["BEATCZ"],
     "url": "https://www.beatzchain.com/"
   },
   "BLANK": {
-    "color": "gray",
+    "color": "purple",
     "label": "BLANK",
     "hiveEngineSymbols": ["BLANK"],
     "url": "https://blank.eth.link"
   },
   "BRN": {
-    "color": "gray",
+    "color": "yellow-orange",
     "label": "Brains",
     "hiveEngineSymbols": ["BRN"]
   },
   "CENT": {
-    "color": "gray",
+    "color": "bluegreen",
     "label": "CENT Token",
     "hiveEngineSymbols": ["CENT"]
   },
   "CTP": {
-    "color": "gray",
+    "color": "gold",
     "label": "CTPtalk",
     "hiveEngineSymbols": ["CTP"],
     "url": "https://www.ctptalk.io"
   },
   "CURE": {
-    "color": "gray",
+    "color": "hotpink",
     "label": "Curator Rewards",
     "hiveEngineSymbols": ["CURE"]
   },
   "DCORE": {
-    "color": "gray",
+    "color": "navyblue",
     "label": "DemoniCore",
     "hiveEngineSymbols": ["DCORE"],
     "url": "https://demonicore.com"
   },
   "ECU": {
-    "color": "gray",
+    "color": "purple",
     "label": "Principality of Bastion",
     "hiveEngineSymbols": ["ECU"]
   },
   "EDSI": {
-    "color": "gray",
+    "color": "yellow-orange",
     "label": "Eddie Earner Income",
     "hiveEngineSymbols": ["EDSI"]
   },
   "EXAIN": {
-    "color": "gray",
+    "color": "bluegreen",
     "label": "Exain",
     "hiveEngineSymbols": ["EXAIN"],
     "url": "https://exain.co.in/"
   },
   "FOODIE": {
-    "color": "gray",
+    "color": "gold",
     "label": "Foodies Bee Hive",
     "hiveEngineSymbols": ["FOODIE"],
     "url": "https://foodiesunite.net"
   },
   "LOLZ": {
-    "color": "gray",
+    "color": "green",
     "label": "LOLz",
     "hiveEngineSymbols": ["FUN", "LOLZ"],
     "url": "https://lolztoken.com"
   },
   "GLYPH": {
-    "color": "gray",
+    "color": "hotpink",
     "label": "GLYPH",
     "hiveEngineSymbols": ["GLYPH"]
   },
   "GROWTH": {
-    "color": "gray",
+    "color": "navyblue",
     "label": "Virtual Growth",
     "hiveEngineSymbols": ["GROWTH"]
   },
   "HBIT": {
-    "color": "gray",
+    "color": "purple",
     "label": "Hivebits",
     "hiveEngineSymbols": ["HBIT"]
   },
   "hivebr.app": {
-    "color": "gray",
+    "color": "red",
     "label": "HiveBR",
     "hiveEngineSymbols": ["HBR"],
     "appNames": ["hivebr.app"],
@@ -503,291 +509,291 @@
     "url": "https://hivebr.app/"
   },
   "HEARTBEAT": {
-    "color": "gray",
+    "color": "yellow-orange",
     "label": "Heartbeat on Hive",
     "hiveEngineSymbols": ["HEARTBEAT"],
     "url": "http://heartbeatonhive.com"
   },
   "HOP": {
-    "color": "gray",
+    "color": "bluegreen",
     "label": "HOPE",
     "hiveEngineSymbols": ["HOP"]
   },
   "HSBIDAO": {
-    "color": "gray",
+    "color": "gold",
     "label": "Hive SBI",
     "hiveEngineSymbols": ["HSBIDAO"],
     "url": "https://www.hivesbi.com"
   },
   "HUESO": {
-    "color": "gray",
+    "color": "green",
     "label": "Big Dog Bone",
     "hiveEngineSymbols": ["HUESO"]
   },
   "IDD": {
-    "color": "gray",
+    "color": "hotpink",
     "label": "Indeed",
     "hiveEngineSymbols": ["IDD"]
   },
   "IUC": {
-    "color": "gray",
+    "color": "navyblue",
     "label": "Indiaunited",
     "hiveEngineSymbols": ["IUC"]
   },
   "LEN": {
-    "color": "gray",
+    "color": "orange",
     "label": "Liotes",
     "hiveEngineSymbols": ["LEN"],
     "url": "https://liotes.com/"
   },
   "LOH": {
-    "color": "gray",
+    "color": "purple",
     "label": "Ladies of Hive",
     "hiveEngineSymbols": ["LOH"]
   },
   "MEME": {
-    "color": "gray",
+    "color": "red",
     "label": "MemeHive",
     "hiveEngineSymbols": ["MEME"],
     "url": "https://www.hiveme.me/"
   },
   "MMB": {
-    "color": "gray",
+    "color": "yellow",
     "label": "Maximum Mutual Benefit",
     "hiveEngineSymbols": ["MMB"]
   },
   "MUSIC": {
-    "color": "gray",
+    "color": "yellow-orange",
     "label": "Blocktunes",
     "hiveEngineSymbols": ["MUSIC"],
     "url": "https://blocktunes.net"
   },
   "NEOXAG": {
-    "color": "gray",
+    "color": "bluegreen",
     "label": "Neoxian",
     "hiveEngineSymbols": ["NEOXAG"],
     "url": "https://www.neoxian.city"
   },
   "ONEUP": {
-    "color": "gray",
+    "color": "gold",
     "label": "1UP",
     "hiveEngineSymbols": ["ONEUP"],
     "url": "https://www.oneup-cartel.com"
   },
   "PAKX": {
-    "color": "gray",
+    "color": "green",
     "label": "PakX",
     "hiveEngineSymbols": ["PAKX"]
   },
   "PAY": {
-    "color": "gray",
+    "color": "hotpink",
     "label": "Payment Token",
     "hiveEngineSymbols": ["PAY"]
   },
   "PEPE": {
-    "color": "gray",
+    "color": "lightgreen",
     "label": "Pepe",
     "hiveEngineSymbols": ["PEPE"],
     "url": "https://pepes.blog/"
   },
   "PEPECASH": {
-    "color": "gray",
+    "color": "navyblue",
     "label": "Pepe Cash",
     "hiveEngineSymbols": ["PEPECASH"]
   },
   "PGM": {
-    "color": "gray",
+    "color": "orange",
     "label": "Play Gamer",
     "hiveEngineSymbols": ["PGM"],
     "url": "https://pgmshare.com/"
   },
   "PIMP": {
-    "color": "gray",
+    "color": "purple",
     "label": "PIMP",
     "hiveEngineSymbols": ["PIMP"]
   },
   "PIXYDUST": {
-    "color": "gray",
+    "color": "red",
     "label": "Pixy Dust",
     "hiveEngineSymbols": ["PIXYDUST"]
   },
   "SBT": {
-    "color": "gray",
+    "color": "yellow",
     "label": "Splinterlands Battle Token",
     "hiveEngineSymbols": ["SBT"]
   },
   "SHEKEL": {
-    "color": "gray",
+    "color": "yellow-orange",
     "label": "Hive Shekel",
     "hiveEngineSymbols": ["SHEKEL"]
   },
   "STAR": {
-    "color": "gray",
+    "color": "bluegreen",
     "label": "StarBlock",
     "hiveEngineSymbols": ["STAR"],
     "url": "https://starblock.org"
   },
   "STARBITS": {
-    "color": "gray",
+    "color": "gold",
     "label": "Rising Star",
     "hiveEngineSymbols": ["STARBITS"],
     "url": "https://www.risingstargame.com"
   },
   "STR": {
-    "color": "gray",
+    "color": "green",
     "label": "Stride",
     "hiveEngineSymbols": ["STR"]
   },
   "syndicate": {
-    "color": "gray",
+    "color": "hotpink",
     "label": "Syndicate Protocol",
     "hiveEngineSymbols": ["SYNX", "SYNXFRAG"],
     "customJsonPrefixes": ["syndicate"],
     "url": "https://syndicate-protocol.com"
   },
   "THGAMING": {
-    "color": "gray",
+    "color": "lightgreen",
     "label": "Threshold Guardian Gaming",
     "hiveEngineSymbols": ["THGAMING"]
   },
   "UNICOIN": {
-    "color": "gray",
+    "color": "navyblue",
     "label": "UNICOIN",
     "hiveEngineSymbols": ["UNICOIN"]
   },
   "VKBT": {
-    "color": "gray",
+    "color": "orange",
     "label": "Van Kush Beauty",
     "hiveEngineSymbols": ["VKBT"]
   },
   "WRD": {
-    "color": "gray",
+    "color": "purple",
     "label": "Weird",
     "hiveEngineSymbols": ["WRD"]
   },
   "chainframe-game": {
-    "color": "gray",
+    "color": "red",
     "label": "Chainframe",
     "customJsonPrefixes": ["chainframe-game"],
     "url": "https://www.chainframe.online/"
   },
   "cortex_signal_v1": {
-    "color": "gray",
+    "color": "yellow",
     "label": "Cortex-Signal",
     "customJsonPrefixes": ["cortex_signal_v1"],
     "url": "https://cortex.crypto-dreamr.com"
   },
   "denser": {
-    "color": "gray",
+    "color": "yellow-orange",
     "label": "Denser",
     "appNames": ["denser"],
     "url": "https://new.hive.blog"
   },
   "everwitnessed": {
-    "color": "gray",
+    "color": "bluegreen",
     "label": "EverWitnessed",
     "customJsonPrefixes": ["everwitnessed"],
     "url": "https://everwitnessed.net"
   },
   "hive_elite": {
-    "color": "gray",
+    "color": "gold",
     "label": "Hive Elite",
     "customJsonPrefixes": ["hive_elite"],
     "url": "https://hiveelite.c0ff33a.uk"
   },
   "hivebubbles": {
-    "color": "gray",
+    "color": "green",
     "label": "Hive Bubbles",
     "appNames": ["hivebubbles"],
     "url": "https://hivebubbles.fun"
   },
   "hivedex": {
-    "color": "gray",
+    "color": "hotpink",
     "label": "HiveDEX",
     "customJsonPrefixes": ["hivedex"],
     "url": "https://www.hive-swap.com"
   },
   "hivegrove": {
-    "color": "gray",
+    "color": "lightgreen",
     "label": "Hive Grove",
     "appNames": ["hivegrove"],
     "customJsonPrefixes": ["hive_grove_v1"],
     "url": "https://www.playhivegrove.com/"
   },
   "hivepredict": {
-    "color": "gray",
+    "color": "navyblue",
     "label": "Hivepredict",
     "customJsonPrefixes": ["hivepredict_"],
     "url": "https://hivepredict.app"
   },
   "hivesuite": {
-    "color": "gray",
+    "color": "orange",
     "label": "HiveSuite",
     "appNames": ["hivesuite"],
     "url": "https://hivesuite.app"
   },
   "hivexi": {
-    "color": "gray",
+    "color": "purple",
     "label": "Hive XI",
     "customJsonPrefixes": ["hivexi"],
     "url": "https://hivexi.hivecuba.org"
   },
   "mydempire": {
-    "color": "gray",
+    "color": "red",
     "label": "My d Empire",
     "appNames": ["mydempire"],
     "customJsonPrefixes": ["mydempire"],
     "url": "https://www.mydempire.com/"
   },
   "nectar": {
-    "color": "gray",
+    "color": "yellow",
     "label": "Nectar",
     "appNames": ["nectar"]
   },
   "odl-testnet": {
-    "color": "gray",
+    "color": "yellow-orange",
     "label": "ODL testnet",
     "customJsonPrefixes": ["odl-testnet"]
   },
   "pollen-cup": {
-    "color": "gray",
+    "color": "bluegreen",
     "label": "Pollen Cup",
     "appNames": ["pollen-cup"],
     "url": "https://hiveb3.github.io/pollenpatron/"
   },
   "scrobblelife": {
-    "color": "gray",
+    "color": "gold",
     "label": "Scrobble.life",
     "appNames": ["scrobble.life", "scrobblelife", "zingit"],
     "customJsonPrefixes": ["hive_scrobble_ai"],
     "url": "https://scrobble.life"
   },
   "slothbuzz": {
-    "color": "gray",
+    "color": "green",
     "label": "SlothBuzz",
     "appNames": ["slothbuzz"],
     "hiveEngineSymbols": ["SLOTHBUZZ"],
     "url": "https://sloth.buzz"
   },
   "smw": {
-    "color": "gray",
+    "color": "hotpink",
     "label": "Sloths Mining War",
     "customJsonPrefixes": ["smw_"],
     "url": "https://miningwar.slothbuzz.com"
   },
   "sportsblock": {
-    "color": "gray",
+    "color": "lightgreen",
     "label": "Sportsblock",
     "appNames": ["sportsblock"],
     "url": "https://www.sportsblock.app"
   },
   "ssc-cortex-testnet007": {
-    "color": "gray",
+    "color": "navyblue",
     "label": "Cortex testnet",
     "customJsonPrefixes": ["ssc-cortex-testnet007"]
   },
   "tokenfaucetbot": {
-    "color": "gray",
+    "color": "orange",
     "label": "Token Faucet",
     "appNames": ["tokenfaucetbot"]
   }
