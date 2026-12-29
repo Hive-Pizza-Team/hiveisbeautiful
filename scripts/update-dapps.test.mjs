@@ -455,6 +455,64 @@ test("groups custom json ids that share a distinctive first segment", () => {
   assert.equal(second.changed, false);
 });
 
+test("groups three custom json ids that share a short distinctive segment", () => {
+  const proposed = buildProposedEntries(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "smw_action", count: 20 },
+        { id: "smw_reveal", count: 15 },
+        { id: "smw_state", count: 12 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0].key, "smw");
+  assert.deepEqual(proposed[0].customJsonPrefixes, [
+    { value: "smw_", count: 47 },
+  ]);
+});
+
+test("does not group two custom json ids that share a 3-character segment", () => {
+  const stubs = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "smw_action", count: 20 },
+        { id: "smw_reveal", count: 15 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(stubs.length, 2);
+  assert.deepEqual(
+    stubs.map((row) => row[1].customJsonPrefixes).sort(),
+    [["smw_action"], ["smw_reveal"]].sort()
+  );
+});
+
+test("never groups custom json ids that share a generic short segment", () => {
+  const stubs = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "sm_foo", count: 20 },
+        { id: "sm_bar", count: 19 },
+        { id: "sm_baz", count: 18 },
+        { id: "ssc_one", count: 17 },
+        { id: "ssc_two", count: 16 },
+        { id: "ssc_three", count: 15 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(stubs.length, 6);
+});
+
 test("does not propose a shared prefix that would swallow covered or foreign ids", () => {
   const overlappingMap = {
     other: { customJsonPrefixes: ["hivepredict_secret"] },
