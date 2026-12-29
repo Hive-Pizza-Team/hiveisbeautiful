@@ -288,6 +288,10 @@ svg text {
 .lb-purple   { background: #9128e7; }
 .lb-navyblue { background: #14345b; }
 .lb-hotpink  { background: #ff69b4; }
+.lb-gold     { background: gold; color: #333; }
+.lb-lightgreen { background: #90be6d; }
+.lb-yellow-orange { background: #f8961e; }
+.legend-note { font-weight: 400; font-size: 0.7rem; opacity: 0.7; margin-left: 4px; }
 
 .legend-label {
     font-size: 0.79rem;
