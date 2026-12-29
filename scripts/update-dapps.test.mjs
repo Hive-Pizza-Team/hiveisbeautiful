@@ -321,6 +321,42 @@ test("normalizes version suffixes so hive_grove_v1 matches hivegrove", () => {
   assert.deepEqual(elixir[0][1].hiveEngineSymbols, ["ELIXIR"]);
 });
 
+test("mixed separators collapse to the bare segment prefix", () => {
+  const proposed = buildProposedEntries(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "syndicate_join", count: 20 },
+        { id: "syndicate_vote", count: 15 },
+        { id: "syndicate-farming", count: 12 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0].key, "syndicate");
+  assert.deepEqual(proposed[0].customJsonPrefixes, [
+    { value: "syndicate", count: 47 },
+  ]);
+});
+
+test("bare segment prefix is skipped when it would overlap an existing app", () => {
+  const proposed = buildProposedEntries(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "syndicate_join", count: 20 },
+        { id: "syndicate-farming", count: 12 },
+      ],
+      heSymbols: [],
+    },
+    { other: { customJsonPrefixes: ["syndicatex"], label: "Other" } }
+  );
+  const prefixes = proposed.flatMap((p) => p.customJsonPrefixes.map((r) => r.value));
+  assert.ok(!prefixes.includes("syndicate"));
+});
+
 test("groups custom json ids that share a distinctive first segment", () => {
   const proposed = buildProposedEntries(
     {

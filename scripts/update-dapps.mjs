@@ -831,11 +831,12 @@ function collapseSegmentPrefixes(groups, context) {
       const seps = new Set(
         rows.map((row) => firstSegmentSeparator(row.value)).filter(Boolean)
       );
-      if (seps.size !== 1) continue;
-      const sep = [...seps][0];
       const observed = rows
         .map((row) => firstSegment(row.value))
         .find((segment) => segment.length > 0);
+      // Mixed separators (syndicate_x, syndicate-y) fall back to the bare
+      // segment; proposedPrefixIsSafe still rejects it if it overlaps anything.
+      const sep = seps.size === 1 ? [...seps][0] : "";
       const prefix = `${observed}${sep}`;
       if (!rows.every((row) => row.value.startsWith(prefix) || row.value === observed)) {
         continue;
