@@ -56,6 +56,8 @@ const HIVE_PREFIX_RE = /^hive[_.-]/i;
 const VERSION_SUFFIX_RE = /[_.-]?v\d+$/;
 const REPORT_EXTENSIONS = new Set([".json", ".md", ".markdown"]);
 const MIN_SEGMENT_LENGTH = 5;
+const MIN_SHORT_SEGMENT_LENGTH = 3;
+const MIN_SHORT_SEGMENT_SHARED_IDS = 3;
 const MIN_HIVE_REMAINDER_LENGTH = 6;
 
 /** First custom_json segments that are too generic to group on. */
@@ -629,11 +631,21 @@ function firstSegmentSeparator(id) {
   return idx === -1 ? null : s[idx];
 }
 
-export function isDistinctiveSegment(segment) {
+/**
+ * A first segment is distinctive enough to group custom_json ids when it is
+ * alphanumeric, not on the generic deny-list, and either:
+ * - at least MIN_SEGMENT_LENGTH characters, or
+ * - 3–4 characters and shared by at least 3 distinct uncovered ids.
+ */
+export function isDistinctiveSegment(segment, sharedIdCount = 0) {
   const s = String(segment).toLowerCase();
-  if (s.length < MIN_SEGMENT_LENGTH) return false;
   if (GENERIC_CUSTOM_JSON_SEGMENTS.has(s)) return false;
-  return /^[a-z0-9]+$/.test(s);
+  if (!/^[a-z0-9]+$/.test(s)) return false;
+  if (s.length >= MIN_SEGMENT_LENGTH) return true;
+  return (
+    s.length >= MIN_SHORT_SEGMENT_LENGTH &&
+    sharedIdCount >= MIN_SHORT_SEGMENT_SHARED_IDS
+  );
 }
 
 function stripLeadingHive(id) {
@@ -710,9 +722,12 @@ function itemsRelated(a, b, segmentBuckets) {
   if (a.kind === "custom_json" && b.kind === "custom_json") {
     const sa = firstSegment(a.id).toLowerCase();
     const sb = firstSegment(b.id).toLowerCase();
-    if (sa && sa === sb && isDistinctiveSegment(sa)) {
+    if (sa && sa === sb) {
       const bucket = segmentBuckets.get(sa);
-      if (bucket && bucket.length >= 2) return true;
+      const sharedIdCount = bucket ? bucket.length : 0;
+      if (sharedIdCount >= 2 && isDistinctiveSegment(sa, sharedIdCount)) {
+        return true;
+      }
     }
   }
   return false;
@@ -827,7 +842,9 @@ function collapseSegmentPrefixes(groups, context) {
 
     let collapsed = false;
     for (const [segmentKey, rows] of buckets) {
-      if (rows.length < 2 || !isDistinctiveSegment(segmentKey)) continue;
+      if (rows.length < 2 || !isDistinctiveSegment(segmentKey, rows.length)) {
+        continue;
+      }
       const seps = new Set(
         rows.map((row) => firstSegmentSeparator(row.value)).filter(Boolean)
       );
@@ -866,7 +883,7 @@ function collapseSegmentPrefixes(groups, context) {
 
     if (!collapsed && !group.keyHint) {
       for (const [segmentKey, rows] of buckets) {
-        if (rows.length >= 2 && isDistinctiveSegment(segmentKey)) {
+        if (rows.length >= 2 && isDistinctiveSegment(segmentKey, rows.length)) {
           const observed = firstSegment(rows[0].value);
           group.keyHint = observed;
           break;
