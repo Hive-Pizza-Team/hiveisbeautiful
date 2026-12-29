@@ -27,9 +27,12 @@ Custom JSON coverage counts operations that the site `findAppId` leaves unlabele
 | `--report <path>` | Write a report; `.md` / `.markdown` or `.json` from the extension. JSON reports include proposed entries and below-threshold items. The path must not be the map file |
 | `--apply` | Append stub entries for uncovered items at or above `--min-count` |
 | `--file <path>` | Map file to read, and to write when `--apply` is set |
+| `--ignore <path>` | Ignore list of deliberately dropped ids (default `scripts/dapps-ignore.json`) |
 | `--concurrency N` | Parallel `block_api.get_block_range` requests (default `3`, maximum `8`) |
 | `--timeout MS` | Per-request timeout in milliseconds (default `30000`) |
 | `-h`, `--help` | Show usage |
+
+Identifiers listed in `scripts/dapps-ignore.json` are treated as covered and are never proposed again. The file is shaped `{"appNames":[...],"customJsonPrefixes":[...],"hiveEngineSymbols":[...]}`. `appNames` and `customJsonPrefixes` use the same prefix matching as `hive-dapps.json` (`appName.startsWith(app.toLowerCase())` and `id.startsWith(prefix)`). Hive Engine symbols match exactly. Pass `--ignore <file>` to load a different list. The dry-run report prints a one-line `Ignored ops` count for operations that matched the list.
 
 New stubs are appended at the end of the file, sorted among themselves, so existing entries keep their order and first-match-wins behavior. Existing entries are never removed or rewritten. Custom JSON stubs use the full observed id unless several uncovered ids share a distinctive first segment, in which case the stub uses `<segment><separator>` (for example `hivepredict_`). The generic `ssc-mainnet` id is not given its own entry. Hardcoded site labels (`notify`, `follow`, `reblog`, `community`, `rc`) are treated as already covered.
 

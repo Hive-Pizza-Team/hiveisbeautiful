@@ -23,6 +23,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(SCRIPT_DIR, "..");
 const DEFAULT_MAP = resolve(REPO_ROOT, "hive-dapps.json");
+export const DEFAULT_IGNORE = resolve(SCRIPT_DIR, "dapps-ignore.json");
 
 export const DEFAULT_BLOCKS = 28800;
 export const DEFAULT_MIN_COUNT = 10;
@@ -91,6 +92,7 @@ export function parseArgs(argv) {
     report: null,
     apply: false,
     file: DEFAULT_MAP,
+    ignore: DEFAULT_IGNORE,
     help: false,
     concurrency: DEFAULT_CONCURRENCY,
     timeoutMs: DEFAULT_TIMEOUT_MS,
@@ -131,6 +133,9 @@ export function parseArgs(argv) {
         break;
       case "--file":
         opts.file = resolve(take());
+        break;
+      case "--ignore":
+        opts.ignore = resolve(take());
         break;
       case "--concurrency":
         opts.concurrency = Math.min(
@@ -216,6 +221,7 @@ Options:
   --report <path>    Write a report; format from extension (.md or .json)
   --apply            Append stub entries for uncovered items at or above --min-count
   --file <path>      Map file to read (and write with --apply). Default: hive-dapps.json
+  --ignore <path>    Ignore list of dropped ids. Default: scripts/dapps-ignore.json
   --concurrency N    Parallel block-range requests (default: ${DEFAULT_CONCURRENCY}, max: ${MAX_CONCURRENCY})
   --timeout MS       Per-request timeout in milliseconds (default: ${DEFAULT_TIMEOUT_MS})
   -h, --help         Show this help
@@ -223,6 +229,7 @@ Options:
 Matching mirrors the site (index.js), including its quirks. Existing map
 entries are never reordered or rewritten. New stubs are appended, sorted
 among themselves, so current first-match-wins order stays the same.
+Identifiers on the ignore list are treated as covered and are not proposed.
 `;
 }
 
@@ -238,6 +245,35 @@ export function loadMap(filePath) {
     throw new Error(`${filePath} must contain a JSON object`);
   }
   return { text, data };
+}
+
+function normalizeIgnoreList(value, field, filePath) {
+  if (value == null) return [];
+  if (!Array.isArray(value)) {
+    throw new Error(`${filePath} field ${field} must be an array`);
+  }
+  return value.filter((item) => typeof item === "string" && item.length > 0);
+}
+
+export function emptyIgnore() {
+  return { appNames: [], customJsonPrefixes: [], hiveEngineSymbols: [] };
+}
+
+export function loadIgnore(filePath) {
+  const { data } = loadMap(filePath);
+  return {
+    appNames: normalizeIgnoreList(data.appNames, "appNames", filePath),
+    customJsonPrefixes: normalizeIgnoreList(
+      data.customJsonPrefixes,
+      "customJsonPrefixes",
+      filePath
+    ),
+    hiveEngineSymbols: normalizeIgnoreList(
+      data.hiveEngineSymbols,
+      "hiveEngineSymbols",
+      filePath
+    ),
+  };
 }
 
 /**
@@ -354,22 +390,59 @@ export function findAppIdFromHESymbol(data, symbol) {
   return null;
 }
 
+/**
+ * Ignore-list matching uses the same rules as hive-dapps.json:
+ * appNames: ignoreName.startsWith(app.toLowerCase())
+ * customJsonPrefixes: id.startsWith(prefix)
+ * hiveEngineSymbols: exact match
+ */
+export function isIgnoredAppName(ignore, app) {
+  if (!ignore || !app) return false;
+  const needle = String(app).toLowerCase();
+  for (const appName of ignore.appNames || []) {
+    if (typeof appName === "string" && appName.startsWith(needle)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function isIgnoredCustomJsonId(ignore, id) {
+  if (!ignore || id == null) return false;
+  const ident = String(id);
+  for (const prefix of ignore.customJsonPrefixes || []) {
+    if (typeof prefix === "string" && ident.startsWith(prefix)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function isIgnoredHeSymbol(ignore, symbol) {
+  if (!ignore || symbol == null) return false;
+  return (ignore.hiveEngineSymbols || []).includes(symbol);
+}
+
 export function isHardcodedCustomJsonId(id) {
   return HARDCODED_CUSTOM_JSON_IDS.has(id);
 }
 
-export function isCustomJsonCovered(data, id, operationValue = null) {
+export function isCustomJsonCovered(data, id, operationValue = null, ignore = null) {
   if (isHardcodedCustomJsonId(id)) return true;
-  const op = ["custom_json", operationValue || { id }];
+  if (isIgnoredCustomJsonId(ignore, id)) return true;
+  const value = operationValue || { id };
+  const app = appFromMetadata(value);
+  if (app && isIgnoredAppName(ignore, app)) return true;
+  const op = ["custom_json", value];
   return Boolean(findAppId(data, op));
 }
 
-export function isCommentAppCovered(data, app) {
-  return Boolean(findAppIdFromAppName(data, app));
+export function isCommentAppCovered(data, app, ignore = null) {
+  return Boolean(findAppIdFromAppName(data, app)) || isIgnoredAppName(ignore, app);
 }
 
-export function isHeSymbolCovered(data, symbol) {
-  return Boolean(findAppIdFromHESymbol(data, symbol));
+export function isHeSymbolCovered(data, symbol, ignore = null) {
+  return Boolean(findAppIdFromHESymbol(data, symbol)) || isIgnoredHeSymbol(ignore, symbol);
 }
 
 export function normalizeOperation(op) {
@@ -414,11 +487,12 @@ function bump(map, key) {
   map.set(key, (map.get(key) || 0) + 1);
 }
 
-export function tallyBlocks(blocks, data = null) {
+export function tallyBlocks(blocks, data = null, ignore = null) {
   const customJsonIds = new Map();
   const customJsonUncovered = data ? new Map() : null;
   const commentApps = new Map();
   const heSymbols = new Map();
+  let ignoredOps = 0;
 
   for (const block of blocks) {
     const txs = Array.isArray(block?.transactions) ? block.transactions : [];
@@ -431,18 +505,31 @@ export function tallyBlocks(blocks, data = null) {
 
         if (opname === "comment") {
           const app = appFromMetadata(value);
-          if (app) bump(commentApps, String(app).toLowerCase());
+          if (app) {
+            bump(commentApps, String(app).toLowerCase());
+            if (isIgnoredAppName(ignore, app)) ignoredOps += 1;
+          }
         } else if (opname === "custom_json") {
           const id = value?.id;
           if (typeof id === "string" && id.length > 0) {
             bump(customJsonIds, id);
-            if (customJsonUncovered && !isCustomJsonCovered(data, id, value)) {
+            if (customJsonUncovered && !isCustomJsonCovered(data, id, value, ignore)) {
               bump(customJsonUncovered, id);
             }
+            let ignoredHe = false;
             if (id.startsWith("ssc-mainnet-hive") || id.startsWith("ssc-mainnet")) {
               for (const symbol of extractHeSymbols(value)) {
                 bump(heSymbols, symbol);
+                if (isIgnoredHeSymbol(ignore, symbol)) ignoredHe = true;
               }
+            }
+            const metaApp = appFromMetadata(value);
+            if (
+              isIgnoredCustomJsonId(ignore, id) ||
+              (metaApp && isIgnoredAppName(ignore, metaApp)) ||
+              ignoredHe
+            ) {
+              ignoredOps += 1;
             }
           }
         }
@@ -450,7 +537,7 @@ export function tallyBlocks(blocks, data = null) {
     }
   }
 
-  const tallies = { customJsonIds, commentApps, heSymbols };
+  const tallies = { customJsonIds, commentApps, heSymbols, ignoredOps };
   if (customJsonUncovered) tallies.customJsonUncovered = customJsonUncovered;
   return tallies;
 }
@@ -470,49 +557,49 @@ function rankedUncovered(counts, isCovered, minCount, below = false) {
   return rows;
 }
 
-function customJsonCoverage(data, tallies) {
+function customJsonCoverage(data, tallies, ignore = null) {
   if (tallies.customJsonUncovered) {
     return {
       counts: tallies.customJsonUncovered,
-      isCovered: () => false,
+      isCovered: (id) => isIgnoredCustomJsonId(ignore, id),
     };
   }
   return {
     counts: tallies.customJsonIds,
-    isCovered: (id) => isCustomJsonCovered(data, id),
+    isCovered: (id) => isCustomJsonCovered(data, id, null, ignore),
   };
 }
 
-export function findUncovered(data, tallies, minCount = DEFAULT_MIN_COUNT) {
-  const custom = customJsonCoverage(data, tallies);
+export function findUncovered(data, tallies, minCount = DEFAULT_MIN_COUNT, ignore = null) {
+  const custom = customJsonCoverage(data, tallies, ignore);
   return {
     customJsonIds: rankedUncovered(custom.counts, custom.isCovered, minCount),
     commentApps: rankedUncovered(
       tallies.commentApps,
-      (app) => isCommentAppCovered(data, app),
+      (app) => isCommentAppCovered(data, app, ignore),
       minCount
     ),
     heSymbols: rankedUncovered(
       tallies.heSymbols,
-      (symbol) => isHeSymbolCovered(data, symbol),
+      (symbol) => isHeSymbolCovered(data, symbol, ignore),
       minCount
     ),
   };
 }
 
-export function findBelowThreshold(data, tallies, minCount = DEFAULT_MIN_COUNT) {
-  const custom = customJsonCoverage(data, tallies);
+export function findBelowThreshold(data, tallies, minCount = DEFAULT_MIN_COUNT, ignore = null) {
+  const custom = customJsonCoverage(data, tallies, ignore);
   return {
     customJsonIds: rankedUncovered(custom.counts, custom.isCovered, minCount, true),
     commentApps: rankedUncovered(
       tallies.commentApps,
-      (app) => isCommentAppCovered(data, app),
+      (app) => isCommentAppCovered(data, app, ignore),
       minCount,
       true
     ),
     heSymbols: rankedUncovered(
       tallies.heSymbols,
-      (symbol) => isHeSymbolCovered(data, symbol),
+      (symbol) => isHeSymbolCovered(data, symbol, ignore),
       minCount,
       true
     ),
@@ -697,14 +784,18 @@ function mapCustomJsonPrefixes(data) {
   return prefixes;
 }
 
-function coveredCustomJsonIds(data, tallies) {
+function coveredCustomJsonIds(data, tallies, ignore = null) {
   if (!tallies?.customJsonIds) return [];
   const uncovered = tallies.customJsonUncovered;
   const covered = [];
   for (const id of tallies.customJsonIds.keys()) {
+    if (isIgnoredCustomJsonId(ignore, id)) {
+      covered.push(id);
+      continue;
+    }
     if (uncovered) {
       if (!uncovered.has(id)) covered.push(id);
-    } else if (isCustomJsonCovered(data, id)) {
+    } else if (isCustomJsonCovered(data, id, null, ignore)) {
       covered.push(id);
     }
   }
@@ -893,7 +984,7 @@ function collapseSegmentPrefixes(groups, context) {
   }
 }
 
-function groupUncoveredItems(uncovered, data, tallies) {
+function groupUncoveredItems(uncovered, data, tallies, ignore = null) {
   const items = [];
   for (const row of uncovered.commentApps) {
     items.push({ kind: "app", id: row.id, count: row.count });
@@ -944,7 +1035,7 @@ function groupUncoveredItems(uncovered, data, tallies) {
 
   collapseSegmentPrefixes(groups, {
     mapPrefixes: mapCustomJsonPrefixes(data),
-    coveredIds: coveredCustomJsonIds(data, tallies),
+    coveredIds: coveredCustomJsonIds(data, tallies, ignore),
     uncoveredCustomIds,
     groups,
   });
@@ -959,8 +1050,8 @@ function sortFieldRows(rows) {
   return [...rows].sort((a, b) => cmpStr(a.value, b.value));
 }
 
-export function buildProposedEntries(uncovered, data, tallies = null) {
-  const groups = groupUncoveredItems(uncovered, data, tallies);
+export function buildProposedEntries(uncovered, data, tallies = null, ignore = null) {
+  const groups = groupUncoveredItems(uncovered, data, tallies, ignore);
   const reservedNew = new Set();
   const proposed = [];
   for (const group of groups) {
@@ -1004,8 +1095,8 @@ export function proposedToStubs(proposed) {
   });
 }
 
-export function buildNewStubs(uncovered, data, tallies = null) {
-  return proposedToStubs(buildProposedEntries(uncovered, data, tallies));
+export function buildNewStubs(uncovered, data, tallies = null, ignore = null) {
+  return proposedToStubs(buildProposedEntries(uncovered, data, tallies, ignore));
 }
 
 export function deriveLabel(id) {
@@ -1047,8 +1138,8 @@ export function appendEntries(originalText, stubs) {
   return `${body},\n${serialized}\n}\n`;
 }
 
-export function applyStubs(originalText, data, uncovered, tallies = null) {
-  const proposed = buildProposedEntries(uncovered, data, tallies);
+export function applyStubs(originalText, data, uncovered, tallies = null, ignore = null) {
+  const proposed = buildProposedEntries(uncovered, data, tallies, ignore);
   const stubs = proposedToStubs(proposed);
   if (!stubs.length) {
     return { text: originalText, stubs, proposed, changed: false };
@@ -1266,6 +1357,7 @@ export function formatStdoutReport(ctx) {
   lines.push(
     `Tallies: ${tallies.customJsonIds.size} custom_json ids, ${tallies.commentApps.size} comment apps, ${tallies.heSymbols.size} Hive Engine symbols`
   );
+  lines.push(`Ignored ops: ${tallies.ignoredOps ?? 0}`);
   lines.push(`Uncovered (count >= ${minCount}):`);
   lines.push("");
   lines.push(formatSection("Custom JSON ids", uncovered.customJsonIds));
@@ -1360,6 +1452,7 @@ export function formatMarkdownReport(ctx) {
   lines.push(
     `- Tallies: ${tallies.customJsonIds.size} custom_json ids, ${tallies.commentApps.size} comment apps, ${tallies.heSymbols.size} Hive Engine symbols`
   );
+  lines.push(`- Ignored ops: ${tallies.ignoredOps ?? 0}`);
   lines.push("");
   mdTable(lines, "Custom JSON ids", uncovered.customJsonIds);
   mdTable(lines, "Comment app names", uncovered.commentApps);
@@ -1441,6 +1534,7 @@ export function formatJsonReport(ctx) {
           commentApps: tallies.commentApps.size,
           heSymbols: tallies.heSymbols.size,
         },
+        ignoredOps: tallies.ignoredOps ?? 0,
         uncovered,
         belowThreshold: belowThreshold || {
           customJsonIds: [],
@@ -1472,6 +1566,7 @@ export async function run(opts) {
   }
 
   const { text, data } = loadMap(opts.file);
+  const ignore = loadIgnore(opts.ignore || DEFAULT_IGNORE);
   const currentHead = await fetchHeadBlock(opts);
   const endBlock = opts.endBlock == null ? currentHead : opts.endBlock;
   if (endBlock > currentHead) {
@@ -1483,11 +1578,11 @@ export async function run(opts) {
     ...opts,
     log: (msg) => process.stderr.write(msg + "\n"),
   });
-  const tallies = tallyBlocks(blocks, data);
-  const uncovered = findUncovered(data, tallies, opts.minCount);
-  const belowThreshold = findBelowThreshold(data, tallies, opts.minCount);
+  const tallies = tallyBlocks(blocks, data, ignore);
+  const uncovered = findUncovered(data, tallies, opts.minCount, ignore);
+  const belowThreshold = findBelowThreshold(data, tallies, opts.minCount, ignore);
 
-  const result = applyStubs(text, data, uncovered, tallies);
+  const result = applyStubs(text, data, uncovered, tallies, ignore);
   const stubs = result.stubs;
   const proposed = result.proposed;
   if (opts.apply) {
