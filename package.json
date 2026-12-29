@@ -1,0 +1,13 @@
+{
+  "name": "hiveisbeautiful",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "update-dapps": "node scripts/update-dapps.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test scripts/update-dapps.test.mjs"
+  }
+}
