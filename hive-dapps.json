@@ -383,5 +383,544 @@
     "customJsonPrefixes": ["woo_"],
     "hiveEngineSymbols": ["WOO", "WOOALPHA", "WOOSATURN", "WOORAVEN"],
     "label": "WOO"
+  },
+  "3sp_points": {
+    "color": "gray",
+    "label": "3sp_points",
+    "customJsonPrefixes": ["3sp_points"]
+  },
+  "ALIVE": {
+    "color": "gray",
+    "label": "ALIVE",
+    "hiveEngineSymbols": ["ALIVE"]
+  },
+  "ARCHON": {
+    "color": "gray",
+    "label": "ARCHON",
+    "hiveEngineSymbols": ["ARCHON"]
+  },
+  "BBH": {
+    "color": "gray",
+    "label": "BBH",
+    "hiveEngineSymbols": ["BBH"]
+  },
+  "BBHO": {
+    "color": "gray",
+    "label": "BBHO",
+    "hiveEngineSymbols": ["BBHO"]
+  },
+  "BEATCZ": {
+    "color": "gray",
+    "label": "BEATCZ",
+    "hiveEngineSymbols": ["BEATCZ"]
+  },
+  "BEE": {
+    "color": "gray",
+    "label": "BEE",
+    "hiveEngineSymbols": ["BEE"]
+  },
+  "BLANK": {
+    "color": "gray",
+    "label": "BLANK",
+    "hiveEngineSymbols": ["BLANK"]
+  },
+  "BRN": {
+    "color": "gray",
+    "label": "BRN",
+    "hiveEngineSymbols": ["BRN"]
+  },
+  "CENT": {
+    "color": "gray",
+    "label": "CENT",
+    "hiveEngineSymbols": ["CENT"]
+  },
+  "CTP": {
+    "color": "gray",
+    "label": "CTP",
+    "hiveEngineSymbols": ["CTP"]
+  },
+  "CURE": {
+    "color": "gray",
+    "label": "CURE",
+    "hiveEngineSymbols": ["CURE"]
+  },
+  "DCORE": {
+    "color": "gray",
+    "label": "DCORE",
+    "hiveEngineSymbols": ["DCORE"]
+  },
+  "DCROPS-2": {
+    "color": "gray",
+    "label": "DCROPS",
+    "hiveEngineSymbols": ["DCROPS"]
+  },
+  "ECU": {
+    "color": "gray",
+    "label": "ECU",
+    "hiveEngineSymbols": ["ECU"]
+  },
+  "EDSI": {
+    "color": "gray",
+    "label": "EDSI",
+    "hiveEngineSymbols": ["EDSI"]
+  },
+  "EXAIN": {
+    "color": "gray",
+    "label": "EXAIN",
+    "hiveEngineSymbols": ["EXAIN"]
+  },
+  "FOODIE": {
+    "color": "gray",
+    "label": "FOODIE",
+    "hiveEngineSymbols": ["FOODIE"]
+  },
+  "FUN": {
+    "color": "gray",
+    "label": "FUN",
+    "hiveEngineSymbols": ["FUN"]
+  },
+  "GLYPH": {
+    "color": "gray",
+    "label": "GLYPH",
+    "hiveEngineSymbols": ["GLYPH"]
+  },
+  "GROWTH": {
+    "color": "gray",
+    "label": "GROWTH",
+    "hiveEngineSymbols": ["GROWTH"]
+  },
+  "HBIT": {
+    "color": "gray",
+    "label": "HBIT",
+    "hiveEngineSymbols": ["HBIT"]
+  },
+  "HBR": {
+    "color": "gray",
+    "label": "HBR",
+    "hiveEngineSymbols": ["HBR"]
+  },
+  "HEARTBEAT": {
+    "color": "gray",
+    "label": "HEARTBEAT",
+    "hiveEngineSymbols": ["HEARTBEAT"]
+  },
+  "HOP": {
+    "color": "gray",
+    "label": "HOP",
+    "hiveEngineSymbols": ["HOP"]
+  },
+  "HSBIDAO": {
+    "color": "gray",
+    "label": "HSBIDAO",
+    "hiveEngineSymbols": ["HSBIDAO"]
+  },
+  "HUESO": {
+    "color": "gray",
+    "label": "HUESO",
+    "hiveEngineSymbols": ["HUESO"]
+  },
+  "IDD": {
+    "color": "gray",
+    "label": "IDD",
+    "hiveEngineSymbols": ["IDD"]
+  },
+  "IUC": {
+    "color": "gray",
+    "label": "IUC",
+    "hiveEngineSymbols": ["IUC"]
+  },
+  "LEN": {
+    "color": "gray",
+    "label": "LEN",
+    "hiveEngineSymbols": ["LEN"]
+  },
+  "LOH": {
+    "color": "gray",
+    "label": "LOH",
+    "hiveEngineSymbols": ["LOH"]
+  },
+  "LOLZ": {
+    "color": "gray",
+    "label": "LOLZ",
+    "hiveEngineSymbols": ["LOLZ"]
+  },
+  "MEME": {
+    "color": "gray",
+    "label": "MEME",
+    "hiveEngineSymbols": ["MEME"]
+  },
+  "MMB": {
+    "color": "gray",
+    "label": "MMB",
+    "hiveEngineSymbols": ["MMB"]
+  },
+  "MUSIC": {
+    "color": "gray",
+    "label": "MUSIC",
+    "hiveEngineSymbols": ["MUSIC"]
+  },
+  "NEOXAG": {
+    "color": "gray",
+    "label": "NEOXAG",
+    "hiveEngineSymbols": ["NEOXAG"]
+  },
+  "ONEUP": {
+    "color": "gray",
+    "label": "ONEUP",
+    "hiveEngineSymbols": ["ONEUP"]
+  },
+  "PAKX": {
+    "color": "gray",
+    "label": "PAKX",
+    "hiveEngineSymbols": ["PAKX"]
+  },
+  "PAY": {
+    "color": "gray",
+    "label": "PAY",
+    "hiveEngineSymbols": ["PAY"]
+  },
+  "PEPE": {
+    "color": "gray",
+    "label": "PEPE",
+    "hiveEngineSymbols": ["PEPE"]
+  },
+  "PEPECASH": {
+    "color": "gray",
+    "label": "PEPECASH",
+    "hiveEngineSymbols": ["PEPECASH"]
+  },
+  "PGM": {
+    "color": "gray",
+    "label": "PGM",
+    "hiveEngineSymbols": ["PGM"]
+  },
+  "PIMP": {
+    "color": "gray",
+    "label": "PIMP",
+    "hiveEngineSymbols": ["PIMP"]
+  },
+  "PIXYDUST": {
+    "color": "gray",
+    "label": "PIXYDUST",
+    "hiveEngineSymbols": ["PIXYDUST"]
+  },
+  "PKM": {
+    "color": "gray",
+    "label": "PKM",
+    "hiveEngineSymbols": ["PKM"]
+  },
+  "SBT": {
+    "color": "gray",
+    "label": "SBT",
+    "hiveEngineSymbols": ["SBT"]
+  },
+  "SHEKEL": {
+    "color": "gray",
+    "label": "SHEKEL",
+    "hiveEngineSymbols": ["SHEKEL"]
+  },
+  "SME": {
+    "color": "gray",
+    "label": "SME",
+    "hiveEngineSymbols": ["SME"]
+  },
+  "SPT": {
+    "color": "gray",
+    "label": "SPT",
+    "hiveEngineSymbols": ["SPT"]
+  },
+  "STAR": {
+    "color": "gray",
+    "label": "STAR",
+    "hiveEngineSymbols": ["STAR"]
+  },
+  "STARBITS": {
+    "color": "gray",
+    "label": "STARBITS",
+    "hiveEngineSymbols": ["STARBITS"]
+  },
+  "STR": {
+    "color": "gray",
+    "label": "STR",
+    "hiveEngineSymbols": ["STR"]
+  },
+  "SWAP.BLURT": {
+    "color": "gray",
+    "label": "SWAP.BLURT",
+    "hiveEngineSymbols": ["SWAP.BLURT"]
+  },
+  "SWAP.HIVE": {
+    "color": "gray",
+    "label": "SWAP.HIVE",
+    "hiveEngineSymbols": ["SWAP.HIVE"]
+  },
+  "SYNX": {
+    "color": "gray",
+    "label": "SYNX",
+    "hiveEngineSymbols": ["SYNX"]
+  },
+  "SYNXFRAG": {
+    "color": "gray",
+    "label": "SYNXFRAG",
+    "hiveEngineSymbols": ["SYNXFRAG"]
+  },
+  "THGAMING": {
+    "color": "gray",
+    "label": "THGAMING",
+    "hiveEngineSymbols": ["THGAMING"]
+  },
+  "UNICOIN": {
+    "color": "gray",
+    "label": "UNICOIN",
+    "hiveEngineSymbols": ["UNICOIN"]
+  },
+  "VKBT": {
+    "color": "gray",
+    "label": "VKBT",
+    "hiveEngineSymbols": ["VKBT"]
+  },
+  "WAIV": {
+    "color": "gray",
+    "label": "WAIV",
+    "hiveEngineSymbols": ["WAIV"]
+  },
+  "WOOBETA": {
+    "color": "gray",
+    "label": "WOOBETA",
+    "hiveEngineSymbols": ["WOOBETA"]
+  },
+  "WOOGYMBAG": {
+    "color": "gray",
+    "label": "WOOGYMBAG",
+    "hiveEngineSymbols": ["WOOGYMBAG"]
+  },
+  "WOOJOBBERS": {
+    "color": "gray",
+    "label": "WOOJOBBERS",
+    "hiveEngineSymbols": ["WOOJOBBERS"]
+  },
+  "WRD": {
+    "color": "gray",
+    "label": "WRD",
+    "hiveEngineSymbols": ["WRD"]
+  },
+  "ZINGACHMNT": {
+    "color": "gray",
+    "label": "ZINGACHMNT",
+    "hiveEngineSymbols": ["ZINGACHMNT"]
+  },
+  "bio-promoter": {
+    "color": "gray",
+    "label": "bio-promoter",
+    "appNames": ["bio-promoter"]
+  },
+  "burmalda-fairness-v2": {
+    "color": "gray",
+    "label": "burmalda-fairness-",
+    "customJsonPrefixes": ["burmalda-fairness-v2"]
+  },
+  "burnbot": {
+    "color": "gray",
+    "label": "burnbot",
+    "appNames": ["burnbot"]
+  },
+  "cc_1_ca7b0bad_validation": {
+    "color": "gray",
+    "label": "cc_1_ca7b0bad_vali",
+    "customJsonPrefixes": ["cc_1_ca7b0bad_validation"]
+  },
+  "chainframe-game": {
+    "color": "gray",
+    "label": "chainframe-game",
+    "customJsonPrefixes": ["chainframe-game"]
+  },
+  "cortex_signal_v1": {
+    "color": "gray",
+    "label": "cortex_signal_v1",
+    "customJsonPrefixes": ["cortex_signal_v1"]
+  },
+  "create_website_invoice": {
+    "color": "gray",
+    "label": "create_website_inv",
+    "customJsonPrefixes": ["create_website_invoice"]
+  },
+  "curator-perfect-hive": {
+    "color": "gray",
+    "label": "curator-perfect-hi",
+    "appNames": ["curator-perfect-hive"]
+  },
+  "denser": {
+    "color": "gray",
+    "label": "denser",
+    "appNames": ["denser"]
+  },
+  "everwitnessed": {
+    "color": "gray",
+    "label": "everwitnessed",
+    "customJsonPrefixes": ["everwitnessed"]
+  },
+  "hdm-payroll-manager": {
+    "color": "gray",
+    "label": "hdm-payroll-manage",
+    "customJsonPrefixes": ["hdm-payroll-manager"]
+  },
+  "hive-targeted-commenter": {
+    "color": "gray",
+    "label": "hive-targeted-comm",
+    "appNames": ["hive-targeted-commenter"]
+  },
+  "hive_elite": {
+    "color": "gray",
+    "label": "hive_elite",
+    "customJsonPrefixes": ["hive_elite"]
+  },
+  "hivebr.app": {
+    "color": "gray",
+    "label": "hivebr.app",
+    "appNames": ["hivebr.app"]
+  },
+  "hivebubbles": {
+    "color": "gray",
+    "label": "hivebubbles",
+    "appNames": ["hivebubbles"]
+  },
+  "hivedex": {
+    "color": "gray",
+    "label": "hivedex",
+    "customJsonPrefixes": ["hivedex"]
+  },
+  "hivegrove": {
+    "color": "gray",
+    "label": "hivegrove",
+    "appNames": ["hivegrove"],
+    "customJsonPrefixes": ["hive_grove_v1"]
+  },
+  "hivepredict": {
+    "color": "gray",
+    "label": "hivepredict",
+    "customJsonPrefixes": ["hivepredict_"]
+  },
+  "hivesuite": {
+    "color": "gray",
+    "label": "hivesuite",
+    "appNames": ["hivesuite"]
+  },
+  "hivexi": {
+    "color": "gray",
+    "label": "hivexi",
+    "customJsonPrefixes": ["hivexi"]
+  },
+  "horrorweapon-hivesigner": {
+    "color": "gray",
+    "label": "horrorweapon-hives",
+    "appNames": ["horrorweapon-hivesigner"]
+  },
+  "like": {
+    "color": "gray",
+    "label": "like",
+    "customJsonPrefixes": ["like"]
+  },
+  "mydempire": {
+    "color": "gray",
+    "label": "mydempire",
+    "appNames": ["mydempire"],
+    "customJsonPrefixes": ["mydempire"]
+  },
+  "nectar": {
+    "color": "gray",
+    "label": "nectar",
+    "appNames": ["nectar"]
+  },
+  "node_stats": {
+    "color": "gray",
+    "label": "node_stats",
+    "customJsonPrefixes": ["node_stats"]
+  },
+  "odl-testnet": {
+    "color": "gray",
+    "label": "odl-testnet",
+    "customJsonPrefixes": ["odl-testnet"]
+  },
+  "pb-op-justification": {
+    "color": "gray",
+    "label": "pb-op-justificatio",
+    "customJsonPrefixes": ["pb-op-justification"]
+  },
+  "pixresteemer": {
+    "color": "gray",
+    "label": "pixresteemer",
+    "appNames": ["pixresteemer"]
+  },
+  "pollen-cup": {
+    "color": "gray",
+    "label": "pollen-cup",
+    "appNames": ["pollen-cup"]
+  },
+  "scrobblelife": {
+    "color": "gray",
+    "label": "scrobblelife",
+    "appNames": ["scrobble.life", "scrobblelife"],
+    "customJsonPrefixes": ["hive_scrobble_ai"]
+  },
+  "slothbuzz": {
+    "color": "gray",
+    "label": "slothbuzz",
+    "appNames": ["slothbuzz"],
+    "hiveEngineSymbols": ["SLOTHBUZZ"]
+  },
+  "smw_action": {
+    "color": "gray",
+    "label": "smw_action",
+    "customJsonPrefixes": ["smw_action"]
+  },
+  "smw_reveal": {
+    "color": "gray",
+    "label": "smw_reveal",
+    "customJsonPrefixes": ["smw_reveal"]
+  },
+  "smw_state": {
+    "color": "gray",
+    "label": "smw_state",
+    "customJsonPrefixes": ["smw_state"]
+  },
+  "snapie": {
+    "color": "gray",
+    "label": "snapie",
+    "appNames": ["snapie"]
+  },
+  "sportsblock": {
+    "color": "gray",
+    "label": "sportsblock",
+    "appNames": ["sportsblock"]
+  },
+  "ssc-cortex-testnet007": {
+    "color": "gray",
+    "label": "ssc-cortex-testnet",
+    "customJsonPrefixes": ["ssc-cortex-testnet007"]
+  },
+  "syndicate": {
+    "color": "gray",
+    "label": "syndicate",
+    "customJsonPrefixes": ["syndicate"]
+  },
+  "tippybot": {
+    "color": "gray",
+    "label": "tippybot",
+    "appNames": ["tippybot"]
+  },
+  "tokenfaucetbot": {
+    "color": "gray",
+    "label": "tokenfaucetbot",
+    "appNames": ["tokenfaucetbot"]
+  },
+  "v4vapp_transfer": {
+    "color": "gray",
+    "label": "v4vapp_transfer",
+    "customJsonPrefixes": ["v4vapp_transfer"]
+  },
+  "zingit": {
+    "color": "gray",
+    "label": "zingit",
+    "appNames": ["zingit"]
   }
 }
