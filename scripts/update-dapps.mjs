@@ -50,7 +50,37 @@ export const HARDCODED_CUSTOM_JSON_IDS = new Set([
 ]);
 
 const RESERVED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
-const DEFAULT_COLOR = "gray";
+// Palette classes from style.css, minus gray (used for generic ops).
+export const STUB_PALETTE = [
+  "blue",
+  "bluegreen",
+  "gold",
+  "green",
+  "hotpink",
+  "lightgreen",
+  "navyblue",
+  "orange",
+  "purple",
+  "red",
+  "yellow",
+  "yellow-orange",
+];
+
+/** Pick colors for new stubs: each takes the least-used palette color. */
+export function assignStubColors(entries, data) {
+  const use = new Map(STUB_PALETTE.map((c) => [c, 0]));
+  for (const value of Object.values(data || {})) {
+    const color = String(value?.color ?? "");
+    if (use.has(color)) use.set(color, use.get(color) + 1);
+  }
+  for (const entry of entries) {
+    let best = STUB_PALETTE[0];
+    for (const c of STUB_PALETTE) if (use.get(c) < use.get(best)) best = c;
+    entry.color = best;
+    use.set(best, use.get(best) + 1);
+  }
+  return entries;
+}
 const MERGE_SEPARATORS = new Set(["_", "-", ".", "/"]);
 const SEGMENT_SEPARATORS = /[_./-]/;
 const HIVE_PREFIX_RE = /^hive[_.-]/i;
@@ -1061,7 +1091,7 @@ export function buildProposedEntries(uncovered, data, tallies = null, ignore = n
 
     const entry = {
       key,
-      color: DEFAULT_COLOR,
+      color: null,
       label: deriveLabel(preferred),
     };
     if (group.appNames.length) entry.appNames = sortFieldRows(group.appNames);
@@ -1078,6 +1108,7 @@ export function buildProposedEntries(uncovered, data, tallies = null, ignore = n
   }
 
   proposed.sort((a, b) => cmpStr(a.key, b.key));
+  assignStubColors(proposed, data);
   return proposed;
 }
 

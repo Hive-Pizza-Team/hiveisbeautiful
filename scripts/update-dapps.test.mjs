@@ -969,3 +969,14 @@ test("invalid head or block payloads fall through to the next node", async () =>
     assert.equal(blocks[0].block_id.startsWith("0000002a"), true);
   });
 });
+
+test("new stubs get the least-used palette color, never gray", async () => {
+  const { assignStubColors, STUB_PALETTE } = await import("./update-dapps.mjs");
+  const data = {};
+  for (const c of STUB_PALETTE) data[`a_${c}`] = { color: c };
+  data.extra = { color: "blue" };
+  data.g = { color: "gray" };
+  const entries = assignStubColors([{}, {}, {}], data);
+  assert.deepEqual(entries.map((e) => e.color), ["bluegreen", "gold", "green"]);
+  assert.ok(entries.every((e) => e.color !== "gray"));
+});
