@@ -13,7 +13,7 @@ node scripts/update-dapps.mjs --blocks 300
 bun scripts/update-dapps.mjs --blocks 300
 ```
 
-Dry-run is the default: the map is not written. The dry-run report includes a **Proposed entries** section with the exact stubs `--apply` would append (key, label, and each `appNames` / `customJsonPrefixes` / `hiveEngineSymbols` value with its count). It also lists the top uncovered identifiers below `--min-count`. Matching follows the site logic in `index.js`, including quirks such as `appName.startsWith(app.toLowerCase())`, splitting app strings on `/` and `-mobile-`, and iterating string config values (`vsc.customJsonPrefixes`, `lacolmena.appNames`) character by character.
+Dry-run is the default: the map is not written. The dry-run report includes a **Proposed entries** section with the exact stubs `--apply` would append (key, label, and each `appNames` / `customJsonPrefixes` / `hiveEngineSymbols` value with its count). It also lists the top uncovered identifiers below `--min-count`. Matching follows the site logic in `index.js`, including quirks such as `appName.startsWith(app.toLowerCase())`, splitting app strings on `/` and `-mobile-`, and iterating any string (non-array) config value character by character.
 
 Custom JSON coverage counts operations that the site `findAppId` leaves unlabeled, grouped by id. Most `custom_json` operations have no `json_metadata`, so this usually matches prefix coverage. An operation labeled through `json_metadata.app` is not treated as uncovered. A stub that uses the full observed id as a prefix covers the remaining unlabeled operations with that id.
 

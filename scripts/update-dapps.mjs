@@ -5,7 +5,7 @@
  * Matching mirrors index.js, including quirks:
  * - findAppId uses appName.startsWith(app.toLowerCase())
  * - app strings are split on "/" then "-mobile-"
- * - string config values (vsc.customJsonPrefixes, lacolmena.appNames)
+ * - string config values (if any remain)
  *   are iterated character-by-character by for...of
  * - first match in file order wins
  *
