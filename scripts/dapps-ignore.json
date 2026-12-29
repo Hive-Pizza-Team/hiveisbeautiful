@@ -1,0 +1,20 @@
+{
+  "appNames": [
+    "bio-promoter",
+    "burnbot",
+    "curator-perfect-hive",
+    "hive-targeted-commenter",
+    "horrorweapon-hivesigner",
+    "pixresteemer",
+    "tippybot"
+  ],
+  "customJsonPrefixes": [
+    "burmalda-fairness-v2",
+    "cc_1_ca7b0bad_validation",
+    "create_website_invoice",
+    "hdm-payroll-manager",
+    "node_stats",
+    "pb-op-justification"
+  ],
+  "hiveEngineSymbols": []
+}

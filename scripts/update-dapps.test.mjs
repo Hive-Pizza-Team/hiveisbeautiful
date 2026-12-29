@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  DEFAULT_IGNORE,
   DEFAULT_MIN_COUNT,
   MAX_CONCURRENCY,
   appendEntries,
@@ -25,6 +26,7 @@ import {
   isCommentAppCovered,
   isCustomJsonCovered,
   isHeSymbolCovered,
+  loadIgnore,
   loadMap,
   normalizeMetadataApp,
   parseArgs,
@@ -72,7 +74,7 @@ test("matches app names with startsWith(app.toLowerCase())", () => {
   );
   // config value must start with the observed app, not the other way around
   assert.equal(findAppIdFromAppName(data, "peakd-extra"), null);
-  assert.equal(isCommentAppCovered(data, "hivegrove"), false);
+  assert.equal(isCommentAppCovered(data, "needfulapp"), false);
 });
 
 test("iterates string appNames character by character", () => {
@@ -110,7 +112,7 @@ test("findAppId prefers metadata app names over custom json prefixes", () => {
 test("matches Hive Engine symbols with includes()", () => {
   assert.equal(findAppIdFromHESymbol(data, "PIZZA"), "PIZZA");
   assert.equal(findAppIdFromHESymbol(data, "WOOALPHA"), "WOO");
-  assert.equal(isHeSymbolCovered(data, "SLOTHBUZZ"), false);
+  assert.equal(isHeSymbolCovered(data, "UNMAPPEDTOKEN"), false);
 });
 
 test("tallies compact and AppBase operations", () => {
@@ -121,7 +123,7 @@ test("tallies compact and AppBase operations", () => {
           operations: [
             {
               type: "comment_operation",
-              value: { json_metadata: JSON.stringify({ app: "hivegrove/1.0" }) },
+              value: { json_metadata: JSON.stringify({ app: "needfulapp/1.0" }) },
             },
             {
               type: "custom_json_operation",
@@ -137,7 +139,7 @@ test("tallies compact and AppBase operations", () => {
                 json: JSON.stringify({
                   contractName: "tokens",
                   contractAction: "transfer",
-                  contractPayload: { symbol: "SLOTHBUZZ" },
+                  contractPayload: { symbol: "UNMAPPEDTOKEN" },
                 }),
               },
             ],
@@ -148,14 +150,14 @@ test("tallies compact and AppBase operations", () => {
   ];
 
   const tallies = tallyBlocks(blocks);
-  assert.equal(tallies.commentApps.get("hivegrove"), 1);
+  assert.equal(tallies.commentApps.get("needfulapp"), 1);
   assert.equal(tallies.customJsonIds.get("totally-unknown-dapp-xyz"), 1);
-  assert.equal(tallies.heSymbols.get("SLOTHBUZZ"), 1);
+  assert.equal(tallies.heSymbols.get("UNMAPPEDTOKEN"), 1);
 
   const uncovered = findUncovered(data, tallies, 1);
   assert.deepEqual(
     uncovered.commentApps.map((r) => r.id),
-    ["hivegrove"]
+    ["needfulapp"]
   );
   assert.deepEqual(
     uncovered.customJsonIds.map((r) => r.id),
@@ -163,7 +165,7 @@ test("tallies compact and AppBase operations", () => {
   );
   assert.deepEqual(
     uncovered.heSymbols.map((r) => r.id),
-    ["SLOTHBUZZ"]
+    ["UNMAPPEDTOKEN"]
   );
 });
 
@@ -174,8 +176,8 @@ test("apply appends stubs, preserves original text, and is idempotent", () => {
 
   const tallies = {
     customJsonIds: new Map([["totally-unknown-dapp-xyz", 4]]),
-    commentApps: new Map([["hivegrove", 3]]),
-    heSymbols: new Map([["SLOTHBUZZ", 2]]),
+    commentApps: new Map([["needfulapp", 3]]),
+    heSymbols: new Map([["UNMAPPEDTOKEN", 2]]),
   };
   const uncovered = findUncovered(data, tallies, 1);
   const first = applyStubs(ORIGINAL_TEXT, data, uncovered);
@@ -184,8 +186,8 @@ test("apply appends stubs, preserves original text, and is idempotent", () => {
   assert.ok(first.text.startsWith(originalBody + ",\n"));
   assert.match(first.text, /"MagnetBank","magnetbank"/);
   assert.match(first.text, /"customJsonPrefixes": \["totally-unknown-dapp-xyz"\]/);
-  assert.match(first.text, /"appNames": \["hivegrove"\]/);
-  assert.match(first.text, /"hiveEngineSymbols": \["SLOTHBUZZ"\]/);
+  assert.match(first.text, /"appNames": \["needfulapp"\]/);
+  assert.match(first.text, /"hiveEngineSymbols": \["UNMAPPEDTOKEN"\]/);
   assert.equal(JSON.parse(first.text).hiveengine.customJsonPrefixes[0], "ssc-mainnet");
 
   writeFileSync(file, first.text);
@@ -455,6 +457,64 @@ test("groups custom json ids that share a distinctive first segment", () => {
   assert.equal(second.changed, false);
 });
 
+test("groups three custom json ids that share a short distinctive segment", () => {
+  const proposed = buildProposedEntries(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "smw_action", count: 20 },
+        { id: "smw_reveal", count: 15 },
+        { id: "smw_state", count: 12 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0].key, "smw");
+  assert.deepEqual(proposed[0].customJsonPrefixes, [
+    { value: "smw_", count: 47 },
+  ]);
+});
+
+test("does not group two custom json ids that share a 3-character segment", () => {
+  const stubs = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "smw_action", count: 20 },
+        { id: "smw_reveal", count: 15 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(stubs.length, 2);
+  assert.deepEqual(
+    stubs.map((row) => row[1].customJsonPrefixes).sort(),
+    [["smw_action"], ["smw_reveal"]].sort()
+  );
+});
+
+test("never groups custom json ids that share a generic short segment", () => {
+  const stubs = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "sm_foo", count: 20 },
+        { id: "sm_bar", count: 19 },
+        { id: "sm_baz", count: 18 },
+        { id: "ssc_one", count: 17 },
+        { id: "ssc_two", count: 16 },
+        { id: "ssc_three", count: 15 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(stubs.length, 6);
+});
+
 test("does not propose a shared prefix that would swallow covered or foreign ids", () => {
   const overlappingMap = {
     other: { customJsonPrefixes: ["hivepredict_secret"] },
@@ -673,6 +733,199 @@ test("dry-run preview lists proposed fields with counts", () => {
   assert.ok(json.proposed.some((entry) => entry.appNames?.[0]?.value === "hivegrove"));
 });
 
+test("does not propose an ignored custom_json id", () => {
+  const ignore = {
+    appNames: [],
+    customJsonPrefixes: ["node_stats"],
+    hiveEngineSymbols: [],
+  };
+  const tallies = {
+    customJsonIds: new Map([
+      ["node_stats", 20],
+      ["node_stats_extra", 15],
+      ["totally-unknown-dapp-xyz", 12],
+    ]),
+    commentApps: new Map(),
+    heSymbols: new Map(),
+  };
+  const uncovered = findUncovered({}, tallies, 1, ignore);
+  assert.deepEqual(
+    uncovered.customJsonIds.map((row) => row.id),
+    ["totally-unknown-dapp-xyz"]
+  );
+  const proposed = buildProposedEntries(uncovered, {}, tallies, ignore);
+  const prefixes = proposed.flatMap((entry) =>
+    (entry.customJsonPrefixes || []).map((row) => row.value)
+  );
+  assert.ok(!prefixes.includes("node_stats"));
+  assert.ok(!prefixes.includes("node_stats_extra"));
+  assert.ok(prefixes.includes("totally-unknown-dapp-xyz"));
+  assert.equal(isCustomJsonCovered({}, "node_stats", null, ignore), true);
+});
+
+test("does not propose an ignored app name", () => {
+  const ignore = {
+    appNames: ["burnbot"],
+    customJsonPrefixes: [],
+    hiveEngineSymbols: [],
+  };
+  const tallies = {
+    customJsonIds: new Map(),
+    commentApps: new Map([
+      ["burnbot", 18],
+      ["hivegrove", 11],
+    ]),
+    heSymbols: new Map(),
+  };
+  const uncovered = findUncovered({}, tallies, 1, ignore);
+  assert.deepEqual(
+    uncovered.commentApps.map((row) => row.id),
+    ["hivegrove"]
+  );
+  const proposed = buildProposedEntries(uncovered, {}, tallies, ignore);
+  const names = proposed.flatMap((entry) =>
+    (entry.appNames || []).map((row) => row.value)
+  );
+  assert.ok(!names.includes("burnbot"));
+  assert.ok(names.includes("hivegrove"));
+  assert.equal(isCommentAppCovered({}, "burnbot", ignore), true);
+});
+
+test("does not propose an ignored Hive Engine symbol", () => {
+  const ignore = {
+    appNames: [],
+    customJsonPrefixes: [],
+    hiveEngineSymbols: ["DROPTOKEN"],
+  };
+  const tallies = {
+    customJsonIds: new Map(),
+    commentApps: new Map(),
+    heSymbols: new Map([
+      ["DROPTOKEN", 14],
+      ["SLOTHBUZZ", 9],
+    ]),
+  };
+  const uncovered = findUncovered({}, tallies, 1, ignore);
+  assert.deepEqual(
+    uncovered.heSymbols.map((row) => row.id),
+    ["SLOTHBUZZ"]
+  );
+  const proposed = buildProposedEntries(uncovered, {}, tallies, ignore);
+  const symbols = proposed.flatMap((entry) =>
+    (entry.hiveEngineSymbols || []).map((row) => row.value)
+  );
+  assert.ok(!symbols.includes("DROPTOKEN"));
+  assert.ok(symbols.includes("SLOTHBUZZ"));
+  assert.equal(isHeSymbolCovered({}, "DROPTOKEN", ignore), true);
+  assert.equal(isHeSymbolCovered({}, "DROPTOKENX", ignore), false);
+});
+
+test("still proposes identifiers that are not on the ignore list", () => {
+  const ignore = loadIgnore(DEFAULT_IGNORE);
+  const tallies = {
+    customJsonIds: new Map([
+      ["node_stats", 20],
+      ["totally-unknown-dapp-xyz", 12],
+    ]),
+    commentApps: new Map([
+      ["burnbot", 18],
+      ["needfulapp", 11],
+    ]),
+    heSymbols: new Map([["UNMAPPEDTOKEN", 9]]),
+  };
+  const uncovered = findUncovered(data, tallies, 1, ignore);
+  assert.deepEqual(
+    uncovered.customJsonIds.map((row) => row.id),
+    ["totally-unknown-dapp-xyz"]
+  );
+  assert.deepEqual(
+    uncovered.commentApps.map((row) => row.id),
+    ["needfulapp"]
+  );
+  assert.deepEqual(
+    uncovered.heSymbols.map((row) => row.id),
+    ["UNMAPPEDTOKEN"]
+  );
+
+  const result = applyStubs(ORIGINAL_TEXT, data, uncovered, tallies, ignore);
+  assert.equal(result.changed, true);
+  const proposedText = JSON.stringify(result.proposed);
+  assert.doesNotMatch(proposedText, /node_stats/);
+  assert.doesNotMatch(proposedText, /burnbot/);
+  assert.match(proposedText, /totally-unknown-dapp-xyz/);
+  assert.match(proposedText, /needfulapp/);
+  assert.match(proposedText, /UNMAPPEDTOKEN/);
+});
+
+test("counts ignored operations and prints the dry-run total", () => {
+  const ignore = {
+    appNames: ["burnbot"],
+    customJsonPrefixes: ["node_stats"],
+    hiveEngineSymbols: ["DROPTOKEN"],
+  };
+  const blocks = [
+    {
+      transactions: [
+        {
+          operations: [
+            ["comment", { json_metadata: JSON.stringify({ app: "burnbot/1.0" }) }],
+            ["comment", { json_metadata: JSON.stringify({ app: "hivegrove/1.0" }) }],
+            ["custom_json", { id: "node_stats", json: "{}" }],
+            ["custom_json", { id: "totally-unknown-dapp-xyz", json: "{}" }],
+            [
+              "custom_json",
+              {
+                id: "ssc-mainnet-hive",
+                json: JSON.stringify({
+                  contractPayload: { symbol: "DROPTOKEN" },
+                }),
+              },
+            ],
+          ],
+        },
+      ],
+    },
+  ];
+  const tallies = tallyBlocks(blocks, data, ignore);
+  assert.equal(tallies.ignoredOps, 3);
+  assert.equal(tallies.customJsonUncovered.get("node_stats"), undefined);
+  assert.equal(tallies.customJsonUncovered.get("totally-unknown-dapp-xyz"), 1);
+
+  const uncovered = findUncovered(data, tallies, 1, ignore);
+  const text = formatStdoutReport({
+    startBlock: 1,
+    endBlock: 1,
+    tallies,
+    uncovered,
+    minCount: 1,
+    apply: false,
+    stubs: [],
+    proposed: [],
+  });
+  assert.match(text, /^Ignored ops: 3$/m);
+});
+
+test("loads the default ignore file and accepts --ignore", () => {
+  assert.equal(parseArgs([]).ignore, DEFAULT_IGNORE);
+  const ignore = loadIgnore(DEFAULT_IGNORE);
+  assert.ok(ignore.appNames.includes("burnbot"));
+  assert.ok(ignore.customJsonPrefixes.includes("node_stats"));
+  assert.deepEqual(ignore.hiveEngineSymbols, []);
+  assert.match(helpText(), /--ignore <path>/);
+
+  const dir = mkdtempSync(join(tmpdir(), "hib-ignore-"));
+  const file = join(dir, "custom-ignore.json");
+  writeFileSync(
+    file,
+    JSON.stringify({
+      appNames: ["only-this"],
+      customJsonPrefixes: [],
+      hiveEngineSymbols: [],
+    })
+  );
+  assert.equal(parseArgs(["--ignore", file]).ignore, file);
+});
+
 test("invalid head or block payloads fall through to the next node", async () => {
   const nodes = ["https://bad.example", "https://good.example"];
   await withMockFetch(async (url) => {
@@ -715,4 +968,15 @@ test("invalid head or block payloads fall through to the next node", async () =>
     assert.equal(blocks.length, 1);
     assert.equal(blocks[0].block_id.startsWith("0000002a"), true);
   });
+});
+
+test("new stubs get the least-used palette color, never gray", async () => {
+  const { assignStubColors, STUB_PALETTE } = await import("./update-dapps.mjs");
+  const data = {};
+  for (const c of STUB_PALETTE) data[`a_${c}`] = { color: c };
+  data.extra = { color: "blue" };
+  data.g = { color: "gray" };
+  const entries = assignStubColors([{}, {}, {}], data);
+  assert.deepEqual(entries.map((e) => e.color), ["bluegreen", "gold", "green"]);
+  assert.ok(entries.every((e) => e.color !== "gray"));
 });

@@ -27,15 +27,18 @@ Custom JSON coverage counts operations that the site `findAppId` leaves unlabele
 | `--report <path>` | Write a report; `.md` / `.markdown` or `.json` from the extension. JSON reports include proposed entries and below-threshold items. The path must not be the map file |
 | `--apply` | Append stub entries for uncovered items at or above `--min-count` |
 | `--file <path>` | Map file to read, and to write when `--apply` is set |
+| `--ignore <path>` | Ignore list of deliberately dropped ids (default `scripts/dapps-ignore.json`) |
 | `--concurrency N` | Parallel `block_api.get_block_range` requests (default `3`, maximum `8`) |
 | `--timeout MS` | Per-request timeout in milliseconds (default `30000`) |
 | `-h`, `--help` | Show usage |
+
+Identifiers listed in `scripts/dapps-ignore.json` are treated as covered and are never proposed again. The file is shaped `{"appNames":[...],"customJsonPrefixes":[...],"hiveEngineSymbols":[...]}`. `appNames` and `customJsonPrefixes` use the same prefix matching as `hive-dapps.json` (`appName.startsWith(app.toLowerCase())` and `id.startsWith(prefix)`). Hive Engine symbols match exactly. Pass `--ignore <file>` to load a different list. The dry-run report prints a one-line `Ignored ops` count for operations that matched the list.
 
 New stubs are appended at the end of the file, sorted among themselves, so existing entries keep their order and first-match-wins behavior. Existing entries are never removed or rewritten. Custom JSON stubs use the full observed id unless several uncovered ids share a distinctive first segment, in which case the stub uses `<segment><separator>` (for example `hivepredict_`). The generic `ssc-mainnet` id is not given its own entry. Hardcoded site labels (`notify`, `follow`, `reblog`, `community`, `rc`) are treated as already covered.
 
 New stubs merge when identifiers are equal after lowercasing, stripping a trailing version suffix (`[_-.]?v\d+$`), and removing separators (`hivegrove` + `hive_grove_v1`), or when one identifier plus `_`, `-`, `.`, or `/` is a prefix of the other (`hivegrove` + `hivegrove_action`). Character prefixes such as `STAR`/`STARBITS` and `LEN`/`LENS` stay separate.
 
-Two or more uncovered custom JSON ids that share the same first segment (text before the first `_`, `-`, `.`, or `/`) are grouped into one entry when the segment is at least 5 characters and is not a generic token such as `hive`, `ssc`, `sm`, `app`, `test`, `game`, `nft`, `token`, `bot`, or `dapp`. The shared prefix is proposed only when every grouped id uses the same separator and the prefix would not overlap an existing map prefix, a covered custom JSON id, or another proposed app. Otherwise the entry still merges, but each full id is kept as its own prefix.
+Uncovered custom JSON ids that share the same first segment (text before the first `_`, `-`, `.`, or `/`) are grouped into one entry when the segment is not a generic token such as `hive`, `ssc`, `sm`, `app`, `test`, `game`, `nft`, `token`, `bot`, or `dapp`, and either the segment is at least 5 characters and at least two ids share it, or the segment is 3–4 characters and at least three distinct uncovered ids share it (for example `smw_action`, `smw_reveal`, and `smw_state` share `smw_`). Two ids that share a 3–4 character segment stay separate. The shared prefix is proposed only when every grouped id uses the same separator and the prefix would not overlap an existing map prefix, a covered custom JSON id, or another proposed app. Otherwise the entry still merges, but each full id is kept as its own prefix.
 
 A custom JSON id with a leading `hive_` / `hive-` / `hive.` prefix can also merge with an app name when the remainder is at least 6 characters and, after normalization, one value is a prefix of the other (`hive_scrobble_ai` with `scrobble.life`). Short remainders such as `hive_elite` do not merge with unrelated `elite*` names.
 
