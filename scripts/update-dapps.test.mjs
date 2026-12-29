@@ -73,8 +73,8 @@ test("matches app names with startsWith(app.toLowerCase())", () => {
 });
 
 test("iterates string appNames character by character", () => {
-  // lacolmena.appNames is the string "la-colmena", so the full name does not match
-  assert.equal(findAppIdFromAppName(data, "la-colmena"), null);
+  // the real map now uses an array, so the full name matches
+  assert.equal(findAppIdFromAppName(data, "la-colmena"), "lacolmena");
   const quirkOnly = { lacolmena: { appNames: "la-colmena" } };
   assert.equal(findAppIdFromAppName(quirkOnly, "la-colmena"), null);
   assert.equal(findAppIdFromAppName(quirkOnly, "l"), "lacolmena");
@@ -84,8 +84,10 @@ test("iterates string appNames character by character", () => {
 test("matches custom json prefixes, including vsc string quirk", () => {
   assert.equal(findAppIdFromCustomJsonId(data, "sm_claim_rewards"), "splinterlands");
   assert.equal(findAppIdFromCustomJsonId(data, "vsc.produce_block"), "vsc");
-  // vsc.customJsonPrefixes is the string "vsc.", so for...of yields v,s,c,.
-  assert.equal(findAppIdFromCustomJsonId(data, "cool-dapp"), "vsc");
+  // the real map uses ["vsc."]; a plain string would be iterated as v,s,c,.
+  assert.equal(findAppIdFromCustomJsonId(data, "cool-dapp"), null);
+  const quirkOnly = { vsc: { customJsonPrefixes: "vsc." } };
+  assert.equal(findAppIdFromCustomJsonId(quirkOnly, "cool-dapp"), "vsc");
   assert.equal(isCustomJsonCovered(data, "notify"), true);
   assert.equal(isCustomJsonCovered(data, "follow"), true);
   assert.equal(isCustomJsonCovered(data, "totally-unknown-dapp-xyz"), false);
