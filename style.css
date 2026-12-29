@@ -234,7 +234,15 @@ svg text {
 
 @media (max-width: 680px) {
     .footer-cols { grid-template-columns: 1fr; }
+    #topbar { padding: 10px 12px; }
+    #controls { flex-wrap: wrap; gap: 8px; }
+    .btn-ctrl, #themeToggle { width: 44px; height: 44px; font-size: 16px; }
+    #speedgauge { font-size: 15px; }
+    .form-check-label { font-size: 15px; }
 }
+
+/* Scale the visualization down to fit narrow screens. */
+#viz { max-width: 100%; height: auto; }
 
 .footer-col-title {
     font-weight: 700;
