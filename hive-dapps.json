@@ -40,13 +40,15 @@
     "appNames": [],
     "customJsonPrefixes": ["cbm_"],
     "hiveEngineSymbols": [""],
-    "color": "lightgreen"
+    "color": "lightgreen",
+    "label": "CBM"
   },
   "Comment": {
     "appNames": [],
     "color": "gray",
     "customJsonPrefixes": [],
-    "hiveEngineSymbols": [""]
+    "hiveEngineSymbols": [""],
+    "label": "Comment"
   },
   "CommentRewarder": {
     "appNames": ["commentrewarder"],
@@ -196,7 +198,8 @@
   },
   "lacolmena": {
     "color": "purple",
-    "appNames": ["la-colmena"]
+    "appNames": ["la-colmena"],
+    "label": "La Colmena"
   },
   "lensy": {
     "color": "gold",
@@ -239,7 +242,8 @@
     "name": "Ocean Planet"
   },
   "Other": {
-    "color": "gray"
+    "color": "gray",
+    "label": "Other"
   },
   "peakmonsters": {
     "customJsonPrefixes": ["pm_"],
@@ -290,7 +294,8 @@
     "label": "Posh"
   },
   "Post": {
-    "color": "lightgreen"
+    "color": "lightgreen",
+    "label": "Post"
   },
   "podping": {
     "color": "yellow",
@@ -363,7 +368,8 @@
     "label": "Terracore"
   },
   "Xfer": {
-    "color": "gray"
+    "color": "gray",
+    "label": "Xfer"
   },
   "travelfeed": {
     "appNames": ["travelfeed"],
@@ -382,7 +388,8 @@
     "label": "Sportstalk"
   },
   "Up": {
-    "color": "gray"
+    "color": "gray",
+    "label": "Up"
   },
   "vsc": {
     "color": "blue",
