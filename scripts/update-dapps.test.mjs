@@ -11,6 +11,7 @@ import {
   appendEntries,
   applyStubs,
   buildNewStubs,
+  buildProposedEntries,
   fetchBlockRange,
   fetchHeadBlock,
   findAppId,
@@ -27,7 +28,9 @@ import {
   loadMap,
   normalizeMetadataApp,
   parseArgs,
+  mergeNormalize,
   relatedForMerge,
+  relatedHiveApp,
   tallyBlocks,
   uniqueKey,
   validateBlockRangeResult,
@@ -246,12 +249,13 @@ test("caps concurrency at the configured maximum", () => {
   assert.equal(parseArgs(["--concurrency", "99"]).concurrency, MAX_CONCURRENCY);
 });
 
-test("merges stubs only on normalized equality or separator prefixes", () => {
+test("keeps character-prefix tokens such as STAR/STARBITS and LEN/LENS separate", () => {
   assert.equal(relatedForMerge("hivegrove", "hivegrove_action"), true);
   assert.equal(relatedForMerge("Hive-Grove", "hive_grove"), true);
   assert.equal(relatedForMerge("STAR", "STARBITS"), false);
   assert.equal(relatedForMerge("PEPE", "PEPECASH"), false);
   assert.equal(relatedForMerge("peak", "peakd"), false);
+  assert.equal(relatedForMerge("LEN", "LENS"), false);
 
   const merged = buildNewStubs(
     {
@@ -274,11 +278,250 @@ test("merges stubs only on normalized equality or separator prefixes", () => {
         { id: "STARBITS", count: 7 },
         { id: "PEPE", count: 6 },
         { id: "PEPECASH", count: 5 },
+        { id: "LEN", count: 4 },
+        { id: "LENS", count: 3 },
       ],
     },
     {}
   );
+  assert.equal(separate.length, 6);
+});
+
+test("normalizes version suffixes so hive_grove_v1 matches hivegrove", () => {
+  assert.equal(mergeNormalize("hive_grove_v1"), "hivegrove");
+  assert.equal(mergeNormalize("Hive-Grove"), "hivegrove");
+  assert.equal(relatedForMerge("hivegrove", "hive_grove_v1"), true);
+  assert.equal(relatedForMerge("elixir_ledger_v1", "ELIXIR"), true);
+
+  const proposed = buildProposedEntries(
+    {
+      commentApps: [{ id: "hivegrove", count: 757 }],
+      customJsonIds: [{ id: "hive_grove_v1", count: 1634 }],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0].key, "hivegrove");
+  assert.deepEqual(proposed[0].appNames, [{ value: "hivegrove", count: 757 }]);
+  assert.deepEqual(proposed[0].customJsonPrefixes, [
+    { value: "hive_grove_v1", count: 1634 },
+  ]);
+
+  const elixir = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [{ id: "elixir_ledger_v1", count: 20 }],
+      heSymbols: [{ id: "ELIXIR", count: 15 }],
+    },
+    {}
+  );
+  assert.equal(elixir.length, 1);
+  assert.deepEqual(elixir[0][1].customJsonPrefixes, ["elixir_ledger_v1"]);
+  assert.deepEqual(elixir[0][1].hiveEngineSymbols, ["ELIXIR"]);
+});
+
+test("groups custom json ids that share a distinctive first segment", () => {
+  const proposed = buildProposedEntries(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "hivepredict_place_prediction", count: 13 },
+        { id: "hivepredict_void_market", count: 12 },
+        { id: "hivepredict_create_market", count: 11 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0].key, "hivepredict");
+  assert.deepEqual(proposed[0].customJsonPrefixes, [
+    { value: "hivepredict_", count: 36 },
+  ]);
+  assert.deepEqual(
+    proposed[0].matchedCustomJsonIds.map((row) => row.value).sort(),
+    [
+      "hivepredict_create_market",
+      "hivepredict_place_prediction",
+      "hivepredict_void_market",
+    ]
+  );
+
+  const generic = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "hive_alpha_one", count: 20 },
+        { id: "hive_beta_two", count: 19 },
+        { id: "game_start", count: 18 },
+        { id: "game_end", count: 17 },
+        { id: "nft_mint", count: 16 },
+        { id: "nft_burn", count: 15 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(generic.length, 6);
+
+  const short = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "abcd_one", count: 12 },
+        { id: "abcd_two", count: 11 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(short.length, 2);
+
+  const single = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [{ id: "hivepredict_place_prediction", count: 13 }],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(single.length, 1);
+  assert.deepEqual(single[0][1].customJsonPrefixes, [
+    "hivepredict_place_prediction",
+  ]);
+
+  const uncovered = {
+    commentApps: [],
+    customJsonIds: [
+      { id: "hivepredict_place_prediction", count: 13 },
+      { id: "hivepredict_void_market", count: 12 },
+      { id: "hivepredict_create_market", count: 11 },
+    ],
+    heSymbols: [],
+  };
+  const first = applyStubs(ORIGINAL_TEXT, data, uncovered);
+  assert.equal(first.changed, true);
+  assert.match(first.text, /"customJsonPrefixes": \["hivepredict_"\]/);
+  const reloaded = JSON.parse(first.text);
+  const tallies = {
+    customJsonIds: new Map([
+      ["hivepredict_place_prediction", 13],
+      ["hivepredict_void_market", 12],
+      ["hivepredict_create_market", 11],
+    ]),
+    commentApps: new Map(),
+    heSymbols: new Map(),
+  };
+  const secondUncovered = findUncovered(reloaded, tallies, 1);
+  assert.equal(secondUncovered.customJsonIds.length, 0);
+  const second = applyStubs(first.text, reloaded, secondUncovered);
+  assert.equal(second.changed, false);
+});
+
+test("does not propose a shared prefix that would swallow covered or foreign ids", () => {
+  const overlappingMap = {
+    other: { customJsonPrefixes: ["hivepredict_secret"] },
+  };
+  const blockedByMap = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "hivepredict_place_prediction", count: 13 },
+        { id: "hivepredict_void_market", count: 12 },
+      ],
+      heSymbols: [],
+    },
+    overlappingMap
+  );
+  assert.equal(blockedByMap.length, 1);
+  assert.deepEqual(blockedByMap[0][1].customJsonPrefixes, [
+    "hivepredict_place_prediction",
+    "hivepredict_void_market",
+  ]);
+
+  const tallies = {
+    customJsonIds: new Map([
+      ["hivepredict_place_prediction", 13],
+      ["hivepredict_void_market", 12],
+      ["hivepredict_secret", 40],
+    ]),
+    customJsonUncovered: new Map([
+      ["hivepredict_place_prediction", 13],
+      ["hivepredict_void_market", 12],
+    ]),
+  };
+  const blockedByCovered = buildNewStubs(
+    {
+      commentApps: [],
+      customJsonIds: [
+        { id: "hivepredict_place_prediction", count: 13 },
+        { id: "hivepredict_void_market", count: 12 },
+      ],
+      heSymbols: [],
+    },
+    {},
+    tallies
+  );
+  assert.deepEqual(blockedByCovered[0][1].customJsonPrefixes, [
+    "hivepredict_place_prediction",
+    "hivepredict_void_market",
+  ]);
+});
+
+test("matches hive-prefixed custom json ids to app names only when clean", () => {
+  assert.equal(relatedHiveApp("hive_scrobble_ai", "scrobble.life"), true);
+  assert.equal(relatedHiveApp("hive_scrobble_ai", "scrobblelife"), true);
+  assert.equal(relatedHiveApp("hive_elite", "eliteclub"), false);
+  assert.equal(relatedHiveApp("hive_elite_rank", "elitefoo"), false);
+  assert.equal(relatedHiveApp("hive_len_claim", "lens"), false);
+  assert.equal(relatedForMerge("STAR", "STARBITS"), false);
+  assert.equal(relatedForMerge("LEN", "LENS"), false);
+
+  const proposed = buildProposedEntries(
+    {
+      commentApps: [{ id: "scrobble.life", count: 40 }],
+      customJsonIds: [{ id: "hive_scrobble_ai", count: 22 }],
+      heSymbols: [],
+    },
+    {}
+  );
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0].key, "scrobble.life");
+  assert.deepEqual(proposed[0].appNames, [{ value: "scrobble.life", count: 40 }]);
+  assert.deepEqual(proposed[0].customJsonPrefixes, [
+    { value: "hive_scrobble_ai", count: 22 },
+  ]);
+
+  const separate = buildNewStubs(
+    {
+      commentApps: [
+        { id: "eliteclub", count: 30 },
+        { id: "lens", count: 12 },
+      ],
+      customJsonIds: [
+        { id: "hive_elite", count: 18 },
+        { id: "hive_len_claim", count: 11 },
+      ],
+      heSymbols: [],
+    },
+    {}
+  );
   assert.equal(separate.length, 4);
+});
+
+test("still merges slothbuzz app names with the matching token", () => {
+  const merged = buildNewStubs(
+    {
+      commentApps: [{ id: "slothbuzz", count: 9 }],
+      customJsonIds: [],
+      heSymbols: [{ id: "SLOTHBUZZ", count: 8 }],
+    },
+    {}
+  );
+  assert.equal(merged.length, 1);
+  assert.deepEqual(merged[0][1].appNames, ["slothbuzz"]);
+  assert.deepEqual(merged[0][1].hiveEngineSymbols, ["SLOTHBUZZ"]);
 });
 
 test("prefixes canonical array-index keys with dapp-", () => {

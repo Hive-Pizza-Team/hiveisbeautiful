@@ -13,7 +13,7 @@ node scripts/update-dapps.mjs --blocks 300
 bun scripts/update-dapps.mjs --blocks 300
 ```
 
-Dry-run is the default: the map is not written. The dry-run report includes a **Proposed entries** section with the exact stubs `--apply` would append (key, label, and each `appNames` / `customJsonPrefixes` / `hiveEngineSymbols` value with its count). It also lists the top uncovered identifiers below `--min-count`. Matching follows the site logic in `index.js`, including quirks such as `appName.startsWith(app.toLowerCase())`, splitting app strings on `/` and `-mobile-`, and iterating any string (non-array) config value character by character.
+Dry-run is the default: the map is not written. The dry-run report includes a **Proposed entries** section with the exact stubs `--apply` would append (key, label, and each `appNames` / `customJsonPrefixes` / `hiveEngineSymbols` value with its count). When several custom JSON ids collapse to one shared prefix, the report also lists those original ids and counts. It also lists the top uncovered identifiers below `--min-count`. Matching follows the site logic in `index.js`, including quirks such as `appName.startsWith(app.toLowerCase())`, splitting app strings on `/` and `-mobile-`, and iterating any string (non-array) config value character by character.
 
 Custom JSON coverage counts operations that the site `findAppId` leaves unlabeled, grouped by id. Most `custom_json` operations have no `json_metadata`, so this usually matches prefix coverage. An operation labeled through `json_metadata.app` is not treated as uncovered. A stub that uses the full observed id as a prefix covers the remaining unlabeled operations with that id.
 
@@ -31,9 +31,15 @@ Custom JSON coverage counts operations that the site `findAppId` leaves unlabele
 | `--timeout MS` | Per-request timeout in milliseconds (default `30000`) |
 | `-h`, `--help` | Show usage |
 
-New stubs are appended at the end of the file, sorted among themselves, so existing entries keep their order and first-match-wins behavior. Existing entries are never removed or rewritten. Custom JSON stubs use the full observed id. The generic `ssc-mainnet` id is not given its own entry. Hardcoded site labels (`notify`, `follow`, `reblog`, `community`, `rc`) are treated as already covered.
+New stubs are appended at the end of the file, sorted among themselves, so existing entries keep their order and first-match-wins behavior. Existing entries are never removed or rewritten. Custom JSON stubs use the full observed id unless several uncovered ids share a distinctive first segment, in which case the stub uses `<segment><separator>` (for example `hivepredict_`). The generic `ssc-mainnet` id is not given its own entry. Hardcoded site labels (`notify`, `follow`, `reblog`, `community`, `rc`) are treated as already covered.
 
-New stubs merge only when identifiers are equal after ignoring case and separators, or when one identifier plus `_`, `-`, `.`, or `/` is a prefix of the other (`hivegrove` + `hivegrove_action`). Character prefixes such as `STAR`/`STARBITS` stay separate. If a generated key is a canonical array index such as `123`, it is prefixed with `dapp-` so object key order stays insertion order.
+New stubs merge when identifiers are equal after lowercasing, stripping a trailing version suffix (`[_-.]?v\d+$`), and removing separators (`hivegrove` + `hive_grove_v1`), or when one identifier plus `_`, `-`, `.`, or `/` is a prefix of the other (`hivegrove` + `hivegrove_action`). Character prefixes such as `STAR`/`STARBITS` and `LEN`/`LENS` stay separate.
+
+Two or more uncovered custom JSON ids that share the same first segment (text before the first `_`, `-`, `.`, or `/`) are grouped into one entry when the segment is at least 5 characters and is not a generic token such as `hive`, `ssc`, `sm`, `app`, `test`, `game`, `nft`, `token`, `bot`, or `dapp`. The shared prefix is proposed only when every grouped id uses the same separator and the prefix would not overlap an existing map prefix, a covered custom JSON id, or another proposed app. Otherwise the entry still merges, but each full id is kept as its own prefix.
+
+A custom JSON id with a leading `hive_` / `hive-` / `hive.` prefix can also merge with an app name when the remainder is at least 6 characters and, after normalization, one value is a prefix of the other (`hive_scrobble_ai` with `scrobble.life`). Short remainders such as `hive_elite` do not merge with unrelated `elite*` names.
+
+Merged entries keep every matched app name, prefix or id, and Hive Engine symbol in the report with counts. When a shared custom JSON prefix is proposed, the report also lists the original matched ids. The key and label prefer a shared segment, otherwise the shortest clean identifier (no version suffix or separators), then an app name, then the highest count. If a generated key is a canonical array index such as `123`, it is prefixed with `dapp-` so object key order stays insertion order.
 
 Use `--file` to operate on a copy:
 
