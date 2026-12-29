@@ -360,7 +360,7 @@
   },
   "vsc": {
     "color": "blue",
-    "customJsonPrefixes": "vsc.",
+    "customJsonPrefixes": ["vsc."],
     "label": "VSC"
   },
   "v4v": {
