@@ -531,6 +531,35 @@ function getLatestBlocknum() {
   });
 }
 
+// Live legend: the most frequent labels seen since the page loaded.
+const LEGEND_SIZE = 8;
+const legendCounts = new Map();
+
+function updateLegend(nodes) {
+  for (const node of nodes) {
+    const key = node.label;
+    const entry = legendCounts.get(key) || { count: 0, color: String(node.color || "gray") };
+    entry.count += 1;
+    entry.color = String(node.color || "gray");
+    legendCounts.set(key, entry);
+  }
+  const top = [...legendCounts.entries()]
+    .sort((a, b) => b[1].count - a[1].count)
+    .slice(0, LEGEND_SIZE);
+  const legend = document.querySelector("#legend");
+  if (!legend || top.length === 0) return;
+  legend.replaceChildren();
+  for (const [label, { count, color }] of top) {
+    const badge = document.createElement("span");
+    badge.className = `legend-badge lb-${color}`;
+    badge.textContent = count.toLocaleString();
+    const name = document.createElement("span");
+    name.className = "legend-label";
+    name.textContent = label;
+    legend.append(badge, name);
+  }
+}
+
 function runLoop() {
   var blockNum = document.querySelector("#blockNum").data;
   if (!blockNum) {
@@ -561,6 +590,7 @@ function runLoop() {
 
     var nodes = createNodes(block.transactions);
     updateData(nodes);
+    updateLegend(nodes);
 
     var simulation = d3
       .forceSimulation(nodes)
