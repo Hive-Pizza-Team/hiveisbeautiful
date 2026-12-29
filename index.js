@@ -532,6 +532,26 @@ function getLatestBlocknum() {
 }
 
 // Live legend: the most frequent labels seen since the page loaded.
+// Short bubble labels are spelled out using each app's optional "name".
+const GENERIC_NAMES = {
+  Up: "Upvote",
+  Down: "Downvote",
+  Xfer: "Transfer",
+  Market: "Market order",
+  "Com Opts": "Comment options",
+  RC: "Delegate RC",
+  Other: "Other custom JSON",
+};
+const LEGEND_NAMES = new Map();
+for (const appData of Object.values(data)) {
+  if (appData.name && appData.label && !LEGEND_NAMES.has(appData.label)) {
+    LEGEND_NAMES.set(appData.label, appData.name);
+  }
+}
+
+function legendName(label) {
+  return LEGEND_NAMES.get(label) || GENERIC_NAMES[label] || label;
+}
 const LEGEND_SIZE = 8;
 const legendCounts = new Map();
 
@@ -555,7 +575,7 @@ function updateLegend(nodes) {
     badge.textContent = count.toLocaleString();
     const name = document.createElement("span");
     name.className = "legend-label";
-    name.textContent = label;
+    name.textContent = legendName(label);
     legend.append(badge, name);
   }
 }

@@ -16,7 +16,8 @@
   "arcadecolony": {
     "color": "blue",
     "customJsonPrefixes": ["ac-"],
-    "label": "AC"
+    "label": "AC",
+    "name": "Arcade Colony"
   },
   "astralwars": {
     "color": "gold",
@@ -32,7 +33,8 @@
     "appNames": ["beerlover"],
     "color": "orange",
     "hiveEngineSymbols": ["BEER"],
-    "label": "Beer"
+    "label": "Beer",
+    "name": "BeerLover"
   },
   "CBM": {
     "appNames": [],
@@ -51,12 +53,14 @@
     "color": ["gold"],
     "customJsonPrefixes": [],
     "hiveEngineSymbols": [""],
-    "label": "CR"
+    "label": "CR",
+    "name": "CommentRewarder"
   },
   "cryptoshots": {
     "appNames": ["cs"],
     "color": "blue",
-    "label": "CS"
+    "label": "CS",
+    "name": "CryptoShots"
   },
   "dcrops": {
     "appNames": [],
@@ -118,21 +122,24 @@
     "appNames": [],
     "color": "blue",
     "customJsonPrefixes": ["go_"],
-    "label": "GolemO"
+    "label": "GolemO",
+    "name": "Golem Overlord"
   },
   "gls": {
     "appNames": [],
     "color": "blue",
     "customJsonPrefixes": ["gls-"],
     "hiveEngineSymbols": [""],
-    "label": "GLS"
+    "label": "GLS",
+    "name": "Genesis League Sports"
   },
   "hiveengine": {
     "appNames": [],
     "color": "red",
     "customJsonPrefixes": ["ssc-mainnet", "scot_"],
     "hiveEngineSymbols": ["", "BEE", "SWAP.BLURT", "SWAP.HIVE"],
-    "label": "H-E"
+    "label": "H-E",
+    "name": "Hive Engine"
   },
   "hashkings": {
     "appNames": [],
@@ -167,7 +174,8 @@
     "color": "purple",
     "custom-json-ids": [],
     "hiveEngineSymbols": ["ZING", "ZINGACHMNT"],
-    "label": "Holo"
+    "label": "Holo",
+    "name": "HoloZing"
   },
   "Holybread": {
     "color": "yellow",
@@ -176,7 +184,8 @@
   "immortalcreed": {
     "color": "navyblue",
     "customJsonPrefixes": ["ic_"],
-    "label": "IC"
+    "label": "IC",
+    "name": "Immortal Creed"
   },
   "inleo": {
     "appNames": ["leothreads", "leofinance"],
@@ -220,12 +229,14 @@
   "nftshowroom": {
     "color": "hotpink",
     "customJsonPrefixes": ["nftsr_"],
-    "label": "NTFSR"
+    "label": "NTFSR",
+    "name": "NFT Showroom"
   },
   "oceanplanet": {
     "color": "navyblue",
     "customJsonPrefixes": ["op_"],
-    "label": "OP"
+    "label": "OP",
+    "name": "Ocean Planet"
   },
   "Other": {
     "color": "gray"
@@ -233,6 +244,7 @@
   "peakmonsters": {
     "customJsonPrefixes": ["pm_"],
     "label": "PKM",
+    "name": "PeakMonsters",
     "color": "orange",
     "hiveEngineSymbols": ["PKM"]
   },
@@ -287,6 +299,7 @@
   },
   "proofofbrain": {
     "label": "PoB",
+    "name": "Proof of Brain",
     "customJsonPrefixes": ["proofofbrain"],
     "color": "gray"
   },
@@ -298,7 +311,8 @@
   "riseofthepixels": {
     "color": "hotpink",
     "customJsonPrefixes": ["riseofthepixels"],
-    "label": "RotP"
+    "label": "RotP",
+    "name": "Rise of the Pixels"
   },
   "somee": {
     "appNames": ["somee"],
@@ -309,14 +323,16 @@
   "skatehive": {
     "appNames": ["skatehive app 3.0"],
     "color": "green",
-    "label": "Skate"
+    "label": "Skate",
+    "name": "Skatehive"
   },
   "spk": {
     "appNames": ["3speak","3speakcomment"],
     "color": "bluegreen",
     "customJsonPrefixes": ["spkcc_", "3speak-", "3sp_points"],
     "hiveEngineSymbols": [""],
-    "label": "Spk"
+    "label": "Spk",
+    "name": "3Speak"
   },
   "splinterboost": {
     "appNames": ["splinterboost"],
@@ -327,7 +343,8 @@
     "appNames": ["steemmonsters", "splinterlands"],
     "color": "green",
     "customJsonPrefixes": ["sm_", "sl-", "dev-sm_"],
-    "label": "SL"
+    "label": "SL",
+    "name": "Splinterlands"
   },
   "splintertalk": {
     "appNames": ["splintertalk"],
@@ -370,12 +387,14 @@
   "vsc": {
     "color": "blue",
     "customJsonPrefixes": ["vsc."],
-    "label": "VSC"
+    "label": "VSC",
+    "name": "VSC Network"
   },
   "v4v": {
     "appNames": ["v4vapi"],
     "color": "red",
     "label": "V4V",
+    "name": "V4V.app",
     "customJsonPrefixes": ["v4vapp_transfer"]
   },
   "vimm": {
