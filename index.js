@@ -471,6 +471,17 @@ if (urlParams.has("block")) {
   getLatestBlocknum();
 }
 
+// "Next block" countdown in the block info panel.
+let nextBlockAt = 0;
+function setNextBlock(ms) {
+  nextBlockAt = Date.now() + ms;
+}
+setInterval(() => {
+  const remaining = nextBlockAt - Date.now();
+  const el = document.querySelector("#countdown");
+  if (el) el.textContent = remaining > 0 ? `${(remaining / 1000).toFixed(1)}s` : "—";
+}, 100);
+
 // repeat every N ms
 function runtimeAdjustSpeed() {
   if (
@@ -483,6 +494,7 @@ function runtimeAdjustSpeed() {
   var currentSpeed = Math.abs(3000 / getSpeedSetting());
 
   if (currentSpeed != Infinity) {
+    setNextBlock(currentSpeed);
     setTimeout(() => {
       runtimeAdjustSpeed();
     }, currentSpeed);
