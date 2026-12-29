@@ -51,7 +51,31 @@ export const HARDCODED_CUSTOM_JSON_IDS = new Set([
 const RESERVED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const DEFAULT_COLOR = "gray";
 const MERGE_SEPARATORS = new Set(["_", "-", ".", "/"]);
+const SEGMENT_SEPARATORS = /[_./-]/;
+const HIVE_PREFIX_RE = /^hive[_.-]/i;
+const VERSION_SUFFIX_RE = /[_.-]?v\d+$/;
 const REPORT_EXTENSIONS = new Set([".json", ".md", ".markdown"]);
+const MIN_SEGMENT_LENGTH = 5;
+const MIN_HIVE_REMAINDER_LENGTH = 6;
+
+/** First custom_json segments that are too generic to group on. */
+export const GENERIC_CUSTOM_JSON_SEGMENTS = new Set([
+  "hive",
+  "ssc",
+  "sm",
+  "app",
+  "test",
+  "game",
+  "nft",
+  "token",
+  "bot",
+  "dapp",
+  "main",
+  "mainnet",
+  "comment",
+  "follow",
+  "notify",
+]);
 
 function cmpStr(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -567,8 +591,14 @@ export function uniqueKey(preferred, data, reservedNew = new Set()) {
   throw new Error(`Unable to allocate a unique key for ${preferred}`);
 }
 
-function mergeToken(value) {
-  return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "");
+/**
+ * Compare identifiers after lowercasing, dropping a trailing version suffix
+ * such as `_v1`, and removing `_`, `-`, `.`, spaces, and other separators.
+ */
+export function mergeNormalize(value) {
+  let s = String(value).toLowerCase();
+  s = s.replace(VERSION_SUFFIX_RE, "");
+  return s.replace(/[^a-z0-9]+/g, "");
 }
 
 function prefixWithSeparator(shorter, longer) {
@@ -580,18 +610,278 @@ function prefixWithSeparator(shorter, longer) {
 }
 
 export function relatedForMerge(a, b) {
-  const ta = mergeToken(a);
-  const tb = mergeToken(b);
+  const ta = mergeNormalize(a);
+  const tb = mergeNormalize(b);
   if (!ta || !tb) return false;
   if (ta === tb) return true;
   return prefixWithSeparator(a, b) || prefixWithSeparator(b, a);
 }
 
-function groupUncoveredItems(uncovered) {
+export function firstSegment(id) {
+  const s = String(id);
+  const idx = s.search(SEGMENT_SEPARATORS);
+  return idx === -1 ? s : s.slice(0, idx);
+}
+
+function firstSegmentSeparator(id) {
+  const s = String(id);
+  const idx = s.search(SEGMENT_SEPARATORS);
+  return idx === -1 ? null : s[idx];
+}
+
+export function isDistinctiveSegment(segment) {
+  const s = String(segment).toLowerCase();
+  if (s.length < MIN_SEGMENT_LENGTH) return false;
+  if (GENERIC_CUSTOM_JSON_SEGMENTS.has(s)) return false;
+  return /^[a-z0-9]+$/.test(s);
+}
+
+function stripLeadingHive(id) {
+  const s = String(id);
+  if (!HIVE_PREFIX_RE.test(s)) return null;
+  return s.replace(HIVE_PREFIX_RE, "");
+}
+
+function normalizedPrefixRelated(a, b, minLen) {
+  const na = mergeNormalize(a);
+  const nb = mergeNormalize(b);
+  if (!na || !nb || na.length < minLen || nb.length < minLen) return false;
+  return na === nb || na.startsWith(nb) || nb.startsWith(na);
+}
+
+/**
+ * hive_scrobble_ai → scrobble / scrobbleai vs app names such as scrobble.life.
+ * Requires a hive + separator prefix and a remainder of length ≥ 6.
+ */
+export function relatedHiveApp(customJsonId, appName) {
+  const remainder = stripLeadingHive(customJsonId);
+  if (remainder == null) return false;
+  if (mergeNormalize(remainder).length < MIN_HIVE_REMAINDER_LENGTH) return false;
+  if (normalizedPrefixRelated(remainder, appName, MIN_HIVE_REMAINDER_LENGTH)) {
+    return true;
+  }
+  const segment = firstSegment(remainder);
+  if (segment !== remainder) {
+    return normalizedPrefixRelated(segment, appName, MIN_HIVE_REMAINDER_LENGTH);
+  }
+  return false;
+}
+
+function prefixesOverlap(a, b) {
+  const left = String(a);
+  const right = String(b);
+  if (!left || !right) return false;
+  return left.startsWith(right) || right.startsWith(left);
+}
+
+function mapCustomJsonPrefixes(data) {
+  const prefixes = [];
+  for (const app of Object.values(data || {})) {
+    if (!app || app.customJsonPrefixes == null) continue;
+    for (const prefix of iterateMatchList(app.customJsonPrefixes)) {
+      if (typeof prefix === "string" && prefix.length > 0) prefixes.push(prefix);
+    }
+  }
+  return prefixes;
+}
+
+function coveredCustomJsonIds(data, tallies) {
+  if (!tallies?.customJsonIds) return [];
+  const uncovered = tallies.customJsonUncovered;
+  const covered = [];
+  for (const id of tallies.customJsonIds.keys()) {
+    if (uncovered) {
+      if (!uncovered.has(id)) covered.push(id);
+    } else if (isCustomJsonCovered(data, id)) {
+      covered.push(id);
+    }
+  }
+  return covered;
+}
+
+function itemsRelated(a, b, segmentBuckets) {
+  if (relatedForMerge(a.id, b.id)) return true;
+  if (a.kind === "custom_json" && b.kind === "app" && relatedHiveApp(a.id, b.id)) {
+    return true;
+  }
+  if (b.kind === "custom_json" && a.kind === "app" && relatedHiveApp(b.id, a.id)) {
+    return true;
+  }
+  if (a.kind === "custom_json" && b.kind === "custom_json") {
+    const sa = firstSegment(a.id).toLowerCase();
+    const sb = firstSegment(b.id).toLowerCase();
+    if (sa && sa === sb && isDistinctiveSegment(sa)) {
+      const bucket = segmentBuckets.get(sa);
+      if (bucket && bucket.length >= 2) return true;
+    }
+  }
+  return false;
+}
+
+function emptyGroup() {
+  return {
+    ids: [],
+    items: [],
+    appNames: [],
+    customJsonPrefixes: [],
+    hiveEngineSymbols: [],
+    count: 0,
+    keyHint: null,
+  };
+}
+
+function addItemToGroup(group, item) {
+  group.ids.push(item.id);
+  group.items.push(item);
+  group.count += item.count;
+  if (item.kind === "app") {
+    const name = String(item.id).toLowerCase();
+    if (!group.appNames.some((row) => row.value === name)) {
+      group.appNames.push({ value: name, count: item.count });
+    }
+  } else if (item.kind === "custom_json") {
+    if (!group.customJsonPrefixes.some((row) => row.value === item.id)) {
+      group.customJsonPrefixes.push({ value: item.id, count: item.count });
+    }
+  } else if (item.kind === "he") {
+    if (!group.hiveEngineSymbols.some((row) => row.value === item.id)) {
+      group.hiveEngineSymbols.push({ value: item.id, count: item.count });
+    }
+  }
+}
+
+function mergeGroups(target, source) {
+  for (const item of source.items) addItemToGroup(target, item);
+}
+
+function identifierCleanliness(value) {
+  const lower = String(value).toLowerCase();
+  const noVersion = lower.replace(VERSION_SUFFIX_RE, "");
+  return {
+    versioned: noVersion !== lower,
+    separators: (lower.match(/[_\-.\s]/g) || []).length,
+    rawLength: String(value).length,
+  };
+}
+
+function comparePreferred(a, b) {
+  const ra = identifierCleanliness(a.value);
+  const rb = identifierCleanliness(b.value);
+  if (ra.versioned !== rb.versioned) return ra.versioned ? 1 : -1;
+  if (ra.separators !== rb.separators) return ra.separators - rb.separators;
+  if (a.kind === "app" && b.kind !== "app") return -1;
+  if (b.kind === "app" && a.kind !== "app") return 1;
+  if (a.count !== b.count) return b.count - a.count;
+  if (ra.rawLength !== rb.rawLength) return ra.rawLength - rb.rawLength;
+  return cmpStr(String(a.value), String(b.value));
+}
+
+function preferredIdentifier(group) {
+  if (group.keyHint) return group.keyHint;
+  const rows = [];
+  for (const row of group.appNames) {
+    rows.push({ value: row.value, count: row.count, kind: "app" });
+  }
+  for (const row of group.customJsonPrefixes) {
+    rows.push({ value: row.value, count: row.count, kind: "custom_json" });
+  }
+  for (const row of group.hiveEngineSymbols) {
+    rows.push({ value: row.value, count: row.count, kind: "he" });
+  }
+  if (!rows.length) return "dapp";
+  rows.sort(comparePreferred);
+  return rows[0].value;
+}
+
+function proposedPrefixIsSafe(prefix, group, context) {
+  for (const existing of context.mapPrefixes) {
+    if (prefixesOverlap(prefix, existing)) return false;
+  }
+  for (const id of context.coveredIds) {
+    if (String(id).startsWith(prefix)) return false;
+  }
+  for (const other of context.groups) {
+    if (other === group) continue;
+    for (const row of other.customJsonPrefixes) {
+      if (String(row.value).startsWith(prefix) || prefixesOverlap(prefix, row.value)) {
+        return false;
+      }
+    }
+  }
+  for (const id of context.uncoveredCustomIds) {
+    const inGroup = group.customJsonPrefixes.some((row) => row.value === id);
+    if (!inGroup && String(id).startsWith(prefix)) return false;
+  }
+  return true;
+}
+
+function collapseSegmentPrefixes(groups, context) {
+  for (const group of groups) {
+    const buckets = new Map();
+    for (const row of group.customJsonPrefixes) {
+      const segment = firstSegment(row.value);
+      const key = segment.toLowerCase();
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(row);
+    }
+
+    let collapsed = false;
+    for (const [segmentKey, rows] of buckets) {
+      if (rows.length < 2 || !isDistinctiveSegment(segmentKey)) continue;
+      const seps = new Set(
+        rows.map((row) => firstSegmentSeparator(row.value)).filter(Boolean)
+      );
+      const observed = rows
+        .map((row) => firstSegment(row.value))
+        .find((segment) => segment.length > 0);
+      // Mixed separators (syndicate_x, syndicate-y) fall back to the bare
+      // segment; proposedPrefixIsSafe still rejects it if it overlaps anything.
+      const sep = seps.size === 1 ? [...seps][0] : "";
+      const prefix = `${observed}${sep}`;
+      if (!rows.every((row) => row.value.startsWith(prefix) || row.value === observed)) {
+        continue;
+      }
+      if (!proposedPrefixIsSafe(prefix, group, context)) continue;
+
+      const kept = [];
+      let collapsedCount = 0;
+      for (const row of group.customJsonPrefixes) {
+        if (row.value.startsWith(prefix)) {
+          collapsedCount += row.count;
+        } else {
+          kept.push(row);
+        }
+      }
+      if (collapsedCount <= 0) continue;
+      kept.push({ value: prefix, count: collapsedCount });
+      group.customJsonPrefixes = kept;
+      group.matchedCustomJsonIds = rows.map((row) => ({
+        value: row.value,
+        count: row.count,
+      }));
+      if (!group.keyHint) group.keyHint = observed;
+      collapsed = true;
+      break;
+    }
+
+    if (!collapsed && !group.keyHint) {
+      for (const [segmentKey, rows] of buckets) {
+        if (rows.length >= 2 && isDistinctiveSegment(segmentKey)) {
+          const observed = firstSegment(rows[0].value);
+          group.keyHint = observed;
+          break;
+        }
+      }
+    }
+  }
+}
+
+function groupUncoveredItems(uncovered, data, tallies) {
   const items = [];
   for (const row of uncovered.commentApps) {
     items.push({ kind: "app", id: row.id, count: row.count });
   }
+  const uncoveredCustomIds = [];
   for (const row of uncovered.customJsonIds) {
     if (row.id === "ssc-mainnet" || row.id.startsWith("ssc-mainnet-")) {
       // hiveengine already owns the generic ssc-mainnet prefix; skip creating
@@ -600,44 +890,47 @@ function groupUncoveredItems(uncovered) {
       if (row.id === "ssc-mainnet" || row.id === "ssc-mainnet-hive") continue;
     }
     items.push({ kind: "custom_json", id: row.id, count: row.count });
+    uncoveredCustomIds.push(row.id);
   }
   for (const row of uncovered.heSymbols) {
     items.push({ kind: "he", id: row.id, count: row.count });
   }
 
-  // Highest counts first so merged keys prefer the dominant identifier.
+  const segmentBuckets = new Map();
+  for (const id of uncoveredCustomIds) {
+    const key = firstSegment(id).toLowerCase();
+    if (!segmentBuckets.has(key)) segmentBuckets.set(key, []);
+    segmentBuckets.get(key).push(id);
+  }
+
+  // Highest counts first so grouping is stable; keys are chosen later.
   items.sort((a, b) => b.count - a.count || cmpStr(a.id, b.id));
 
   const groups = [];
   for (const item of items) {
-    let group = groups.find((g) => g.ids.some((id) => relatedForMerge(id, item.id)));
+    const matching = groups.filter((g) =>
+      g.items.some((other) => itemsRelated(other, item, segmentBuckets))
+    );
+    let group = matching[0];
     if (!group) {
-      group = {
-        ids: [],
-        appNames: [],
-        customJsonPrefixes: [],
-        hiveEngineSymbols: [],
-        count: 0,
-      };
+      group = emptyGroup();
       groups.push(group);
-    }
-    group.ids.push(item.id);
-    group.count += item.count;
-    if (item.kind === "app") {
-      const name = String(item.id).toLowerCase();
-      if (!group.appNames.some((row) => row.value === name)) {
-        group.appNames.push({ value: name, count: item.count });
-      }
-    } else if (item.kind === "custom_json") {
-      if (!group.customJsonPrefixes.some((row) => row.value === item.id)) {
-        group.customJsonPrefixes.push({ value: item.id, count: item.count });
-      }
-    } else if (item.kind === "he") {
-      if (!group.hiveEngineSymbols.some((row) => row.value === item.id)) {
-        group.hiveEngineSymbols.push({ value: item.id, count: item.count });
+    } else {
+      for (let i = 1; i < matching.length; i++) {
+        mergeGroups(group, matching[i]);
+        const idx = groups.indexOf(matching[i]);
+        if (idx !== -1) groups.splice(idx, 1);
       }
     }
+    addItemToGroup(group, item);
   }
+
+  collapseSegmentPrefixes(groups, {
+    mapPrefixes: mapCustomJsonPrefixes(data),
+    coveredIds: coveredCustomJsonIds(data, tallies),
+    uncoveredCustomIds,
+    groups,
+  });
   return groups;
 }
 
@@ -649,26 +942,19 @@ function sortFieldRows(rows) {
   return [...rows].sort((a, b) => cmpStr(a.value, b.value));
 }
 
-export function buildProposedEntries(uncovered, data) {
-  const groups = groupUncoveredItems(uncovered);
+export function buildProposedEntries(uncovered, data, tallies = null) {
+  const groups = groupUncoveredItems(uncovered, data, tallies);
   const reservedNew = new Set();
   const proposed = [];
   for (const group of groups) {
-    const preferred =
-      group.appNames[0]?.value ||
-      group.customJsonPrefixes[0]?.value ||
-      group.hiveEngineSymbols[0]?.value;
+    const preferred = preferredIdentifier(group);
     const key = uniqueKey(preferred, data, reservedNew);
     reservedNew.add(key);
 
-    const labelSource =
-      group.appNames[0]?.value ||
-      group.customJsonPrefixes[0]?.value ||
-      group.hiveEngineSymbols[0]?.value;
     const entry = {
       key,
       color: DEFAULT_COLOR,
-      label: deriveLabel(labelSource),
+      label: deriveLabel(preferred),
     };
     if (group.appNames.length) entry.appNames = sortFieldRows(group.appNames);
     if (group.customJsonPrefixes.length) {
@@ -676,6 +962,9 @@ export function buildProposedEntries(uncovered, data) {
     }
     if (group.hiveEngineSymbols.length) {
       entry.hiveEngineSymbols = sortFieldRows(group.hiveEngineSymbols);
+    }
+    if (group.matchedCustomJsonIds?.length) {
+      entry.matchedCustomJsonIds = sortFieldRows(group.matchedCustomJsonIds);
     }
     proposed.push(entry);
   }
@@ -698,8 +987,8 @@ export function proposedToStubs(proposed) {
   });
 }
 
-export function buildNewStubs(uncovered, data) {
-  return proposedToStubs(buildProposedEntries(uncovered, data));
+export function buildNewStubs(uncovered, data, tallies = null) {
+  return proposedToStubs(buildProposedEntries(uncovered, data, tallies));
 }
 
 export function deriveLabel(id) {
@@ -741,8 +1030,8 @@ export function appendEntries(originalText, stubs) {
   return `${body},\n${serialized}\n}\n`;
 }
 
-export function applyStubs(originalText, data, uncovered) {
-  const proposed = buildProposedEntries(uncovered, data);
+export function applyStubs(originalText, data, uncovered, tallies = null) {
+  const proposed = buildProposedEntries(uncovered, data, tallies);
   const stubs = proposedToStubs(proposed);
   if (!stubs.length) {
     return { text: originalText, stubs, proposed, changed: false };
@@ -1032,6 +1321,12 @@ function formatProposedSection(proposed) {
         lines.push(`      ${value}${countText}`);
       }
     }
+    if (entry.matchedCustomJsonIds?.length) {
+      lines.push("    matched custom_json ids:");
+      for (const row of entry.matchedCustomJsonIds) {
+        lines.push(`      ${row.value}  ${row.count}`);
+      }
+    }
   }
   lines.push("");
   return lines.join("\n");
@@ -1098,6 +1393,12 @@ function mdProposed(lines, proposed) {
         const count = row && typeof row === "object" ? row.count : null;
         const countText = count == null ? "" : ` (${count})`;
         lines.push(`  - \`${escapeMd(value)}\`${countText}`);
+      }
+    }
+    if (entry.matchedCustomJsonIds?.length) {
+      lines.push("- matched custom_json ids:");
+      for (const row of entry.matchedCustomJsonIds) {
+        lines.push(`  - \`${escapeMd(row.value)}\` (${row.count})`);
       }
     }
     lines.push("");
@@ -1169,7 +1470,7 @@ export async function run(opts) {
   const uncovered = findUncovered(data, tallies, opts.minCount);
   const belowThreshold = findBelowThreshold(data, tallies, opts.minCount);
 
-  const result = applyStubs(text, data, uncovered);
+  const result = applyStubs(text, data, uncovered, tallies);
   const stubs = result.stubs;
   const proposed = result.proposed;
   if (opts.apply) {
