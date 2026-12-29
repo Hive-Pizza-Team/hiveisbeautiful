@@ -184,7 +184,7 @@
     "url": "https://inleo.io"
   },
   "lacolmena": {
-    "appNames": "la-colmena"
+    "appNames": ["la-colmena"]
   },
   "lensy": {
     "customJsonPrefixes": ["lensy_"],
@@ -360,7 +360,7 @@
   },
   "vsc": {
     "color": "blue",
-    "customJsonPrefixes": "vsc.",
+    "customJsonPrefixes": ["vsc."],
     "label": "VSC"
   },
   "v4v": {
